@@ -13,7 +13,7 @@ GPS krever https. Det har GitHub Pages.
 
 ## Når du endrer noe
 
-Øk `V` øverst i `sw.js` (`hof-v2` til `hof-v3`). Ellers ser folk den gamle utgaven.
+Øk `V` øverst i `sw.js` (for eksempel `hof-v3` til `hof-v4`). Ellers ser folk den gamle utgaven.
 
 ## Filer
 
