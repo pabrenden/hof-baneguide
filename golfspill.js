@@ -89,7 +89,10 @@ function settKam(o){cam.position.copy(o.p);cam.up.copy(o.u||new THREE.Vector3(0,
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function kamera(naa){const m=kameraMaal();if(naa||calm||!kpos||topp||kpos.u){kf=null;settKam(m)}else kf={a:{p:cam.position.clone(),t:kpos.t.clone()},b:m,t:performance.now()}}
 let avs=null;
-function tikk(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(kf){const k=Math.min(1,(t-kf.t)/700),e=k*k*(3-2*k);settKam({p:kf.a.p.clone().lerp(kf.b.p,e),t:kf.a.t.clone().lerp(kf.b.t,e)});if(k==1)kf=null}
+let treg=0;
+function tikk(t){const dt=Math.max(0,Math.min(1.5,(t-last)/1000));last=t;
+  // Hakker det under slaget, tegnes bildet med lavere oppløsning
+  if(avs&&ren.getPixelRatio()>1){treg=treg*.9+dt*.1;if(treg>.045){ren.setPixelRatio(1);skitten=true}}if(kf){const k=Math.min(1,(t-kf.t)/700),e=k*k*(3-2*k);settKam({p:kf.a.p.clone().lerp(kf.b.p,e),t:kf.a.t.clone().lerp(kf.b.t,e)});if(k==1)kf=null}
   if(avs)avspill(dt);if(sving)svingTikk(t);if(skitten||avs){skitten=false;tegn()}requestAnimationFrame(tikk)}
 function tegn(){if(G){const f=V(hu().pin[0],0,hu().pin[1]);const d=Math.hypot(f.x-cam.position.x,f.z-cam.position.z,cam.position.y-flagg.position.y);const s=Math.max(1,Math.min(6,d/42));flagg.scale.set(s,Math.max(1,s*.8),s);kopp.scale.setScalar(Math.max(1,Math.min(2.6,d/5)));flagg.rotation.y=Math.atan2(cam.position.x-f.x,cam.position.z-f.z);baller.forEach(o=>o.b.visible&&legBall(o.i,o.p));if(ring.visible){const q=ring.position.distanceTo(cam.position);ring.scale.setScalar(topp?Math.max(3,q*.022):Math.max(2.2,q*.016))}const vp=ring.visible&&!topp;pil.visible=vp;if(vp){const q=ring.position.distanceTo(cam.position)*.022;pil.scale.setScalar(q);pil.position.copy(ring.position);pil.position.y+=q*1.1}}else pil.visible=false;ren.render(scene,cam)}
 /* ---------- avspilling av slag ---------- */
