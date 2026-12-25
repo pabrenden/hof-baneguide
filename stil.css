@@ -36,3 +36,4 @@ dialog{border:0;border-radius:10px;padding:18px;background:var(--bg);color:var(-
 .hull{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}.hull button{height:50px;border-radius:6px;background:var(--soft);font-weight:700;font-size:19px}.hull [aria-current=true]{background:var(--deep);color:#fff}
 @media(min-width:900px){#spill{max-width:640px;margin:0 auto}}
 @media(max-height:640px){#tall .m b{font-size:44px}#tall b{font-size:27px}#slag button{height:42px}}
+.logo{display:block;width:210px;height:auto;margin:0 auto 14px;background:#fff;padding:12px;border-radius:8px}

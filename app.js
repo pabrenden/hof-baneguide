@@ -76,7 +76,7 @@ function visScore(){const alle=[...Array(18).keys()],sp=alle.filter(i=>runde.s[i
   $('ferdig').onclick=()=>dialog(`<h2>Avslutte runden?</h2><p>${sp.length?`Scoren lagres under Tidligere runder, og du starter med blankt kort.`:'Ingen hull er ført, så ingenting lagres.'}</p>`,[['Avslutt',()=>{if(sp.length){logg.unshift({t:runde.start||Date.now(),n:sp.length,s:tot,p:hc===null?null:sum(sp,poeng)});lagre('logg',logg)}runde=nyRunde();lagre('runde',runde);ga(0);visScore()}],['Fortsett',()=>{}]])}
 /* ---------- mer ---------- */
 const TYPER={ob:'Hvit stake (out of bounds)',gul:'Gul tee',rod:'Rød tee',fairway:'Kant av fairway',dropp:'Droppesone',stolpe:'Stolpe for luftledning',annet:'Annet'};
-function visMer(){$('mer').innerHTML=`<h2>Deg</h2>
+function visMer(){$('mer').innerHTML=`<img class="logo" src="ikoner/logo.png" alt="Hof Golfklubb" width="900" height="583"><h2>Deg</h2>
  <label>Handicap<input id="hcp" inputmode="decimal" placeholder="f.eks. 24,5" value="${esc(inn.hcp)}"></label>
  <label>Slopetabell<select id="kj"><option value="h">Herrer</option><option value="d">Damer</option></select></label>
  <label>Utslag<select id="te"><option value="0">Gul tee</option><option value="1">Rød tee</option></select></label>

@@ -1,5 +1,5 @@
 // Øk versjonsnummeret når du legger ut en endring, så den også blir med i utgaven som virker uten nett.
-const V='hof-v5',FILER=['./','index.html','3d.html','stil.css','app.js','innhold.js','golfspill.html','golfspill.js','golfspill.css','nett.js','bane3d.js','bane.json','manifest.webmanifest','vendor/qrcode.js','vendor/three.min.js','vendor/OrbitControls.js','vendor/familjen.woff2','ikoner/192.png','ikoner/180.png'];
+const V='hof-v6',FILER=['./','index.html','3d.html','stil.css','app.js','innhold.js','golfspill.html','golfspill.js','golfspill.css','nett.js','bane3d.js','bane.json','manifest.webmanifest','vendor/qrcode.js','vendor/three.min.js','vendor/OrbitControls.js','vendor/familjen.woff2','ikoner/192.png','ikoner/logo.png','ikoner/180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILER.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('hof-')&&n!=V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // Med nett: hent alltid siste utgave, men vent høyst tre sekunder. Uten nett: bruk den lagrede.
