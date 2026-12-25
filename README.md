@@ -37,13 +37,17 @@ Hver telefon legger sin egen stilling på en åpen meldingstjeneste (MQTT) og le
 
 Den som melder seg inn i spillklubben, får en profil på telefonen sin (navn, hcp og en tilfeldig id, uten passord). Dette er ikke medlemskap i Hof Golfklubb. Navn, hcp, score og om du er på nett er synlig for alle som har spillet åpent. Medlemslista og topplistene ligger hos de samme tjenestene, og hver telefon husker dem og legger dem tilbake hvis de forsvinner. Det finnes ingen kontroll mot juks.
 
-Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går per måned, med samme vind for alle, og den beste runden teller. Enkel og vanlig sving er to mesterskap, og svingen er låst under runden.
+Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går per måned, med samme vind for alle, og den beste runden teller.
 
-Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Det finnes ingen moderator, men hver spiller kan skjule andre.
+Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Admin kan slette meldinger, scorer og medlemmer, og hver spiller kan skjule andre.
 
 Varsler til en lukket telefon sendes av tjenesten i mappen `varsel` (Cloudflare Workers, gratis). Er den ikke lagt ut, virker varsler bare så lenge spillet er åpent.
 
 Tjenestene er laget for testing og hobbybruk og har ingen garanti. Blir spillet mye brukt, bør du sette opp din egen MQTT-tjeneste og sette `window.HOF_TJENESTER=['wss://din.server/mqtt']` før `nett.js` lastes.
+
+## Admin
+
+Admin blir du ved å åpne en hemmelig lenke én gang på telefonen din. Lenken inneholder en nøkkel som ikke ligger i dette repoet. Listen over det som er fjernet, er signert med nøkkelen, og alle spill sjekker signaturen mot `ADMIN` i `golfspill.js`. Er lenken på avveie, lag et nytt nøkkelpar og bytt `ADMIN`.
 
 ## Før den deles offentlig
 
