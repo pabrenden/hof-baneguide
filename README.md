@@ -39,7 +39,7 @@ Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbme
 
 Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Det finnes ingen moderator, men hver spiller kan skjule andre.
 
-Varsler virker så lenge spillet er åpent, også i bakgrunnen. Varsler til en lukket app krever en egen liten tjeneste som sender dem (Web Push). Den er ikke laget.
+Varsler til en lukket telefon sendes av tjenesten i mappen `varsel` (Cloudflare Workers, gratis). Er den ikke lagt ut, virker varsler bare så lenge spillet er åpent.
 
 Tjenestene er laget for testing og hobbybruk og har ingen garanti. Blir spillet mye brukt, bør du sette opp din egen MQTT-tjeneste og sette `window.HOF_TJENESTER=['wss://din.server/mqtt']` før `nett.js` lastes.
 
