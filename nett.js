@@ -11,11 +11,11 @@ class Linje{ // én tilkobling til én tjeneste, kobler til igjen av seg selv
   constructor(url,emne,ved){this.url=url;this.emne=emne;this.ved=ved;this.klar=false;this.v=0;this.slutt=false;this.koble()}
   koble(){if(this.slutt||this.ws)return;clearTimeout(this.om);let w;try{w=new WebSocket(this.url,'mqtt')}catch(e){this.igjen();return}this.ws=w;w.binaryType='arraybuffer';this.buf=new Uint8Array(0);this.sist=Date.now();
     this.frist=setTimeout(()=>{if(!this.klar)this.brutt(w)},9000);
-    w.onopen=()=>w.send(pakke(0x10,[...str('MQTT'),5,2,0,45,0,...str('hof'+Math.random().toString(36).slice(2,14))]));
+    w.onopen=()=>w.send(pakke(0x10,[...str('MQTT'),5,2,0,120,0,...str('hof'+Math.random().toString(36).slice(2,14))]));
     w.onmessage=e=>{if(this.ws!=w)return;this.sist=Date.now();const n=new Uint8Array(e.data),b=new Uint8Array(this.buf.length+n.length);b.set(this.buf);b.set(n,this.buf.length);this.buf=b;this.les()};
     w.onclose=w.onerror=()=>this.brutt(w)}
   les(){for(;;){const b=this.buf;if(b.length<2)return;let i=1,l=0,m=1,x;do{if(i>=b.length)return;x=b[i++];l+=(x&127)*m;m*=128}while(x&128);if(b.length<i+l)return;const t=b[0]>>4,d=b.slice(i,i+l);this.buf=b.slice(i+l);
-      if(t==2){if(d[1]){this.brutt(this.ws);return}clearTimeout(this.frist);this.klar=true;this.v=0;this.ws.send(pakke(0x82,[0,1,0,...str(this.emne+'/#'),0]));clearInterval(this.puls);const w=this.ws;this.puls=setInterval(()=>{if(Date.now()-this.sist>50000)this.brutt(w);else try{w.send(new Uint8Array([0xC0,0]))}catch(e){this.brutt(w)}},20000);this.ved('klar',this)}
+      if(t==2){if(d[1]){this.brutt(this.ws);return}clearTimeout(this.frist);this.klar=true;this.v=0;this.ws.send(pakke(0x82,[0,1,0,...str(this.emne+'/#'),0]));clearInterval(this.puls);const w=this.ws;this.puls=setInterval(()=>{if(Date.now()-this.sist>(document.hidden?150000:50000))this.brutt(w);else try{w.send(new Uint8Array([0xC0,0]))}catch(e){this.brutt(w)}},20000);this.ved('klar',this)}
       else if(t==3){const q=(b[0]>>1)&3,n=d[0]<<8|d[1],em=dec.decode(d.slice(2,2+n));let p=2+n+(q?2:0),pl=0,k=1,y;do{y=d[p++];pl+=(y&127)*k;k*=128}while(y&128);this.ved('data',this,em.slice(this.emne.length+1),d.slice(p+pl))}}}
   send(sti,data,evig){if(!this.klar||!this.ws||this.ws.readyState!=1)return false;try{this.ws.send(pakke(0x31,[...str(this.emne+'/'+sti),...(evig?[0]:[5,2,DOGN>>>24,DOGN>>16&255,DOGN>>8&255,DOGN&255]),...data]));return true}catch(e){return false}}
   brutt(w){if(!w||this.ws!=w)return;clearTimeout(this.frist);clearInterval(this.puls);this.ws=null;const f=this.klar;this.klar=false;w.onopen=w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}if(f)this.ved('brutt',this);this.igjen()}

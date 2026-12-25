@@ -23,6 +23,7 @@ GPS krever https. Det har GitHub Pages.
 - `guide.html`, `app.js`, `stil.css`: baneguiden med GPS, score og innstillinger.
 - `3d.html`: 3D-visningen.
 - `index.html`, `golfspill.js`, `golfspill.css`, `nett.js`, `bane3d.js`: golfspillet, som er forsiden.
+- `regler.js`: spillformer, hcp og poeng. Ingen skjerm eller nett, så den kan testes i node.
 - `golfspill.html`: sender gamle lenker videre til forsiden.
 - `sw.js`: gjør at appen virker uten nett.
 
@@ -32,7 +33,13 @@ En til fire spillere, på samme telefon eller hver sin. På hver sin telefon sen
 
 Hver telefon legger sin egen stilling på en åpen meldingstjeneste (MQTT) og leser de andres. Siste stilling ligger der i ett døgn, så spillet tåler at noen bytter app eller mister nettet. Det brukes to gratis tjenester samtidig, `broker.emqx.io` og `broker.hivemq.com`, i tilfelle den ene er nede. Navn og stilling er kryptert med spillkoden, men koden er kort, så ikke bruk det til noe hemmelig.
 
-Den som registrerer seg, får en profil på telefonen sin (navn og en tilfeldig id, uten passord). Navnet, om du er på nett og highscoren din er synlig for alle som har spillet åpent. Topplista ligger hos de samme tjenestene, og hver telefon husker den og legger den tilbake hvis den forsvinner. Det finnes ingen kontroll mot juks.
+Den som melder seg inn i spillklubben, får en profil på telefonen sin (navn, hcp og en tilfeldig id, uten passord). Dette er ikke medlemskap i Hof Golfklubb. Navn, hcp, score og om du er på nett er synlig for alle som har spillet åpent. Medlemslista og topplistene ligger hos de samme tjenestene, og hver telefon husker dem og legger dem tilbake hvis de forsvinner. Det finnes ingen kontroll mot juks.
+
+Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går per måned, med samme vind for alle, og den beste runden teller.
+
+Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Det finnes ingen moderator, men hver spiller kan skjule andre.
+
+Varsler virker så lenge spillet er åpent, også i bakgrunnen. Varsler til en lukket app krever en egen liten tjeneste som sender dem (Web Push). Den er ikke laget.
 
 Tjenestene er laget for testing og hobbybruk og har ingen garanti. Blir spillet mye brukt, bør du sette opp din egen MQTT-tjeneste og sette `window.HOF_TJENESTER=['wss://din.server/mqtt']` før `nett.js` lastes.
 
