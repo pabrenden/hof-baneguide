@@ -26,6 +26,7 @@ GPS krever https. Det har GitHub Pages.
 - `regler.js`: spillformer, hcp og poeng. Ingen skjerm eller nett, så den kan testes i node.
 - `golfspill.html`: sender gamle lenker videre til forsiden.
 - `pynt.js`: sponsorskilt og Jens i traktoren. Bare til å se på, påvirker ikke ballen eller scoren. Hvilken sponsor som står på hvilket hull, endres øverst i filen. Bildene ligger i `sponsorer/`.
+- `live.js`: de andre spillerne ute på banen, med navn, score og ball. Bare til å se på.
 - `sw.js`: gjør at appen virker uten nett.
 
 ## Golfspillet
@@ -36,7 +37,7 @@ Hver telefon legger sin egen stilling på en åpen meldingstjeneste (MQTT) og le
 
 Den som melder seg inn i spillklubben, får en profil på telefonen sin (navn, hcp og en tilfeldig id, uten passord). Dette er ikke medlemskap i Hof Golfklubb. Navn, hcp, score og om du er på nett er synlig for alle som har spillet åpent. Medlemslista og topplistene ligger hos de samme tjenestene, og hver telefon husker dem og legger dem tilbake hvis de forsvinner. Det finnes ingen kontroll mot juks.
 
-Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går per måned, med samme vind for alle, og den beste runden teller.
+Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går per måned, med samme vind for alle, og den beste runden teller. Enkel og vanlig sving er to mesterskap, og svingen er låst under runden.
 
 Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Det finnes ingen moderator, men hver spiller kan skjule andre.
 

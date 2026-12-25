@@ -50,3 +50,4 @@ a.t{display:inline-block;padding:12px 0;color:var(--deep);font-weight:600}
 .medlemmer{max-height:min(34vh,290px);overflow-y:auto;overscroll-behavior:contain}
 #chatliste{height:min(34vh,280px)}
 #jens{position:fixed;width:max-content;transform:translate(-50%,-100%);max-width:min(300px,86vw);background:#fff;color:var(--ink);font-weight:700;font-size:17px;padding:7px 12px;border-radius:10px;pointer-events:none;text-align:center;box-shadow:0 3px 12px #0005}#jens:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+#folk .live{background:#0f1c14b8;color:#fff;font-size:14px;padding:3px 9px}#folk .live span+span{font-weight:500}
