@@ -20,9 +20,10 @@ GPS krever https. Det har GitHub Pages.
 - `ikoner/logo.png`: klubbens logo. Den tilhører Hof Golfklubb.
 - `innhold.js`: tips, greenmål og lokale regler. Trygg å redigere.
 - `bane.json`: kart, terreng, trær, utslag og lengder.
-- `index.html`, `app.js`, `stil.css`: spillemodus, score og innstillinger.
+- `guide.html`, `app.js`, `stil.css`: baneguiden med GPS, score og innstillinger.
 - `3d.html`: 3D-visningen.
-- `golfspill.html`, `golfspill.js`, `golfspill.css`, `nett.js`, `bane3d.js`: golfspillet.
+- `index.html`, `golfspill.js`, `golfspill.css`, `nett.js`, `bane3d.js`: golfspillet, som er forsiden.
+- `golfspill.html`: sender gamle lenker videre til forsiden.
 - `sw.js`: gjør at appen virker uten nett.
 
 ## Golfspillet

@@ -34,7 +34,7 @@ h1,h2,p{margin:0}
 @media(max-width:820px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:56% minmax(0,1fr)}}
 </style>
 <div id="app">
-<div id="view"><div id="wait"><p id="msg">Henter terrenget på Hof …</p><i><b id="bar"></b></i></div><div id="lab"></div><a id="hjem" href="index.html">‹ Runde</a><p id="tip"><span>Trykk på banen for å måle</span></p>
+<div id="view"><div id="wait"><p id="msg">Henter terrenget på Hof …</p><i><b id="bar"></b></i></div><div id="lab"></div><a id="hjem" href="guide.html">‹ Baneguide</a><p id="tip"><span>Trykk på banen for å måle</span></p>
 <div id="cams"><button id="fly">Fly over hullet</button><button data-c="hole" aria-pressed="true">Hullet</button><button data-c="tee">Fra tee</button><button data-c="top">Ovenfra</button><button data-c="green">Green</button><button data-c="all">Hele banen</button></div></div>
 <main id="info">
 <style>
@@ -220,7 +220,7 @@ function info(){const h=H[cur],n=h.g-1;$('hn').textContent='Hull '+h.n;$('hp').i
 function prof(){const s=$('prof'),W=s.clientWidth||340,Hh=110,P=path(),L=plen(P),p=[];for(let i=0;i<=60;i++)p.push(hAt(...along(P,L*i/60)));const lo=Math.min(...p),hi=Math.max(...p),r=Math.max(hi-lo,10),X=i=>8+i/60*(W-16),Y=v=>84-(v-lo)/r*56,d=p.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' '),e=Math.round(p[60]-p[0]);
   $('ph').textContent=!e?'Greenen ligger på høyde med tee':'Greenen ligger '+Math.abs(e)+' m '+(e>0?'høyere':'lavere')+' enn tee';
   s.setAttribute('viewBox',`0 0 ${W} ${Hh}`);s.innerHTML=`<polygon points="8,88 ${d} ${W-8},88" fill="#6fae4b"/><circle cx="8" cy="${Y(p[0])-4}" r="4" fill="${tee?'#d4202c':'#f7c600'}"/><path d="M${W-8} ${Y(p[60])}v-22l-13 6 13 6" fill="#d4202c" stroke="currentColor"/>`+[0,.5,1].map(k=>`<text x="${8+k*(W-16)}" y="105" text-anchor="${['start','middle','end'][k*2]}">${Math.round(L*k)} m</text>`).join('')}
-function go(i,now){cur=(i+18)%18;tap=null;mark.visible=false;if(cam=='all'||fly)cam='hole';info();setCam(cam,now);drawHole();$('info').scrollTop=0;try{if(location.hash!='#hull-'+(cur+1))history.replaceState(null,'','#hull-'+(cur+1));$('hjem').href='index.html#hull-'+(cur+1)}catch(e){}}
+function go(i,now){cur=(i+18)%18;tap=null;mark.visible=false;if(cam=='all'||fly)cam='hole';info();setCam(cam,now);drawHole();$('info').scrollTop=0;try{if(location.hash!='#hull-'+(cur+1))history.replaceState(null,'','#hull-'+(cur+1));$('hjem').href='guide.html#hull-'+(cur+1)}catch(e){}}
 function setTee(i){tee=i;try{localStorage.setItem('hof-tee',i)}catch(e){}info();if(cam!='all'&&!fly)setCam(cam);drawHole()}
 
 function ui(){

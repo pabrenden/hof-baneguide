@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Hof baneguide</title>
+<meta name="description" content="Baneguide for Hof golfbane: GPS-avstander, køllevalg, score og 3D. Virker uten nett.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174a2b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikoner/192.png"><link rel="apple-touch-icon" href="ikoner/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hof golf">
+<link rel="stylesheet" href="stil.css"></head><body>
+<header id="topp"><button id="prev" aria-label="Forrige hull">‹</button><button id="velg" aria-label="Velg hull"><b id="hn">Hull 1</b><span id="hp"></span></button><button id="next" aria-label="Neste hull">›</button></header>
+<main>
+<section id="spill">
+<div id="kart"><canvas id="c" role="img" aria-label="Kart over hullet. Trykk for å måle avstand."></canvas>
+<div id="status"></div>
+<div id="knapp"><button id="gps">Start GPS</button><button id="sentrer" aria-label="Vis hele hullet">Hele hullet</button><button id="tips" aria-expanded="false">Tips</button></div>
+<div id="varsel" hidden></div></div>
+<div id="tall"><div><span>Forkant</span><b id="gf">–</b></div><div class="m"><span id="fl">Midten</span><b id="gm">–</b></div><div><span>Bakkant</span><b id="gb">–</b></div></div>
+<div id="rad"><button id="flagg"></button><p id="kolle"></p></div>
+<div id="slag"><span>Slag</span><button id="sm" aria-label="Ett slag færre">−</button><b id="sn">–</b><button id="sp" aria-label="Ett slag til">+</button><span>Putter</span><button id="pm" aria-label="Én putt færre">−</button><b id="pn">–</b><button id="pp" aria-label="Én putt til">+</button></div>
+</section>
+<section id="score" hidden></section>
+<section id="mer" hidden></section>
+</main>
+<nav id="fane"><a href="index.html">Golfspill</a><button data-f="spill" aria-current="true">Runde</button><button data-f="score">Score</button><a id="til3d" href="3d.html">3D</a><button data-f="mer">Mer</button></nav>
+<dialog id="dlg"></dialog>
+<script src="innhold.js"></script><script src="app.js"></script>
+</body></html>
