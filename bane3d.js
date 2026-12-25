@@ -1,13 +1,13 @@
 // 3D-modellen av banen, brukt av golfspillet.
 // lagBane(D, hts, renderer) gir en ferdig scene med terreng, vann, hus, trær og kraftlinje.
-window.lagBane=(D,hts,ren)=>{
+window.lagBane=(D,hts,ren,valg={})=>{
 const H=D.holes,V=(x,h,y)=>new THREE.Vector3(x,h,-y),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const hAt=(x,y)=>{const u=Math.max(0,Math.min(D.nx-1.001,(x-D.X0)/2)),v=Math.max(0,Math.min(D.ny-1.001,(D.Y1-y)/2)),i=u|0,j=v|0,a=u-i,b=v-j,g=(m,n)=>hts[n*D.nx+m];return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
 const pairs=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 function ground(){
-  const S=innerWidth<820?3.4:4,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
-  const g=c.getContext('2d');g.scale(S,S);g.translate(-D.X0,D.Y1);g.scale(1,-1);g.lineJoin=g.lineCap='round';
+  const S=valg.S||4,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
+  const g=c.getContext('2d',{willReadFrequently:true});g.scale(S,S);g.translate(-D.X0,D.Y1);g.scale(1,-1);g.lineJoin=g.lineCap='round';
   const P=(f,k=0)=>{g.beginPath();for(let i=k;i<f.length;i+=2)g[i==k?'moveTo':'lineTo'](f[i],f[i+1]);};
   g.fillStyle='#6f9148';g.fillRect(D.X0,D.Y0,W,L);
   const fc=['#a9a75c','#83a050','#4c6a37','#7d9a56'];for(const f of D.field){P(f,1);g.closePath();g.fillStyle=fc[f[0]];g.fill()}
@@ -46,7 +46,7 @@ function trees(){
 
 const scene=new THREE.Scene(),sky=new THREE.Color('#c3dcea').convertSRGBToLinear();scene.background=sky;scene.fog=new THREE.Fog(sky,500,2600);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x6b7a4a,.72));const sun=new THREE.DirectionalLight(0xfff0d2,1.02);sun.position.set(-520,470,330);sun.target.position.set(-150,70,80);scene.add(sun,sun.target);
-sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-560;sc.right=560;sc.top=430;sc.bottom=-430;sc.near=50;sc.far=1500;const ms=Math.min(4096,ren.capabilities.maxTextureSize);sun.shadow.mapSize.set(ms,ms);sun.shadow.bias=-.0012;sun.shadow.normalBias=.6;
+sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-560;sc.right=560;sc.top=430;sc.bottom=-430;sc.near=50;sc.far=1500;const ms=Math.min(valg.skygge||4096,ren.capabilities.maxTextureSize);sun.shadow.mapSize.set(ms,ms);sun.shadow.bias=-.0012;sun.shadow.normalBias=.6;
 {
   // terreng
   const n=D.nx*D.ny,pos=new Float32Array(n*3),uv=new Float32Array(n*2),ix=new Uint32Array((D.nx-1)*(D.ny-1)*6);let k=0;

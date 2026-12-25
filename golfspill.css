@@ -27,3 +27,7 @@ input,select{width:100%;height:50px;font-size:18px;border:1px solid #c3cfc5;bord
 a.t{display:inline-block;padding:12px 0;color:var(--deep);font-weight:600}
 @media(max-height:520px){#slaa{height:46px}#rad1 button{height:42px}#folk{top:62px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#ark input,#ark select,#ark .valg{margin-top:8px}.feil{color:var(--red);font-weight:600}input.mangler{border:2px solid var(--red)}
+#qr{width:min(220px,60vw);margin:14px auto 0}#qr svg{display:block;width:100%}#folk .nytt{background:var(--deep);color:#fff}
+#med{margin-top:12px}details{margin-top:12px}summary{font-weight:600;padding:10px 0;cursor:pointer}details p{margin-top:12px}
+.k:disabled{opacity:.6}

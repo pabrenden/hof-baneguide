@@ -94,9 +94,10 @@ const plen=P=>P.slice(1).reduce((s,p,i)=>s+dist(P[i],p),0);
 const along=(P,s)=>{for(let i=0;i<P.length-1;i++){const l=dist(P[i],P[i+1]);if(s<=l||i==P.length-2){const k=s/l;return [P[i][0]+(P[i+1][0]-P[i][0])*k,P[i][1]+(P[i+1][1]-P[i][1])*k]}s-=l}};
 const nearest=(P,q)=>{let b=[1e9,0],a=0;for(let i=0;i<P.length-1;i++){const l=dist(P[i],P[i+1]),dx=(P[i+1][0]-P[i][0])/l,dy=(P[i+1][1]-P[i][1])/l,t=Math.max(0,Math.min(l,(q[0]-P[i][0])*dx+(q[1]-P[i][1])*dy)),X=q[0]-P[i][0]-dx*t,Y=q[1]-P[i][1]-dy*t,d=Math.hypot(X,Y);if(d<b[0])b=[d,a+t,dx*Y-dy*X];a+=l}return b};
 
+const mobil=matchMedia('(pointer:coarse)').matches;
 function ground(){
-  const S=innerWidth<820?3.4:4,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
-  const g=c.getContext('2d');g.scale(S,S);g.translate(-D.X0,D.Y1);g.scale(1,-1);g.lineJoin=g.lineCap='round';
+  const S=mobil?3:4,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
+  const g=c.getContext('2d',{willReadFrequently:true});g.scale(S,S);g.translate(-D.X0,D.Y1);g.scale(1,-1);g.lineJoin=g.lineCap='round';
   const P=(f,k=0)=>{g.beginPath();for(let i=k;i<f.length;i+=2)g[i==k?'moveTo':'lineTo'](f[i],f[i+1]);};
   g.fillStyle='#6f9148';g.fillRect(D.X0,D.Y0,W,L);
   const fc=['#a9a75c','#83a050','#4c6a37','#7d9a56'];for(const f of D.field){P(f,1);g.closePath();g.fillStyle=fc[f[0]];g.fill()}
@@ -116,11 +117,15 @@ function ground(){
 
 const lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear()},o));
 function build(){
-  ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
-  view.prepend(ren.domElement);scene=new THREE.Scene();const sky=new THREE.Color('#c3dcea').convertSRGBToLinear();scene.background=sky;scene.fog=new THREE.Fog(sky,800,3000);
+  ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,mobil?1.6:2));ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
+  view.prepend(ren.domElement);
+  // Telefonen kan tømme grafikkminnet når du bytter app. Da lastes siden på nytt, ellers blir bildet svart.
+  let tapt=false;const frisk=()=>{if(document.hidden)return;if(tapt||ren.getContext().isContextLost()){let n=0;try{n=+sessionStorage.getItem('hof3d-tapt')||0;sessionStorage.setItem('hof3d-tapt',n+1)}catch(e){}if(n<4)location.reload();return}ren.shadowMap.needsUpdate=true;dirty=true};
+  ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();tapt=true;setTimeout(frisk,200)});document.addEventListener('visibilitychange',frisk);addEventListener('pageshow',frisk);addEventListener('focus',frisk);
+  scene=new THREE.Scene();const sky=new THREE.Color('#c3dcea').convertSRGBToLinear();scene.background=sky;scene.fog=new THREE.Fog(sky,800,3000);
   camera=new THREE.PerspectiveCamera(46,1,1,5000);ctl=new THREE.OrbitControls(camera,ren.domElement);ctl.maxPolarAngle=1.5;ctl.minDistance=12;ctl.maxDistance=1500;ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>{if(fly)stopFly()});
   scene.add(new THREE.HemisphereLight(0xdcecff,0x6b7a4a,.72));sun=new THREE.DirectionalLight(0xfff0d2,1.02);sun.position.set(-520,470,330);sun.target.position.set(-150,70,80);scene.add(sun,sun.target);
-  sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-560;sc.right=560;sc.top=430;sc.bottom=-430;sc.near=50;sc.far=1500;const ms=Math.min(4096,ren.capabilities.maxTextureSize);sun.shadow.mapSize.set(ms,ms);sun.shadow.bias=-.0012;sun.shadow.normalBias=.6;
+  sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-560;sc.right=560;sc.top=430;sc.bottom=-430;sc.near=50;sc.far=1500;const ms=Math.min(mobil?2048:4096,ren.capabilities.maxTextureSize);sun.shadow.mapSize.set(ms,ms);sun.shadow.bias=-.0012;sun.shadow.normalBias=.6;
   // terreng
   const n=D.nx*D.ny,pos=new Float32Array(n*3),uv=new Float32Array(n*2),ix=new Uint32Array((D.nx-1)*(D.ny-1)*6);let k=0;
   for(let j=0;j<D.ny;j++)for(let i=0;i<D.nx;i++){const o=j*D.nx+i;pos.set([D.X0+i*2,hts[o],-(D.Y1-j*2)],o*3);uv.set([i/(D.nx-1),1-j/(D.ny-1)],o*2);if(i<D.nx-1&&j<D.ny-1){ix.set([o,o+D.nx,o+1,o+1,o+D.nx,o+D.nx+1],k);k+=6}}

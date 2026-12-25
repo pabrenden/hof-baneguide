@@ -21,16 +21,16 @@ GPS krever https. Det har GitHub Pages.
 - `bane.json`: kart, terreng, trær, utslag og lengder.
 - `index.html`, `app.js`, `stil.css`: spillemodus, score og innstillinger.
 - `3d.html`: 3D-visningen.
-- `golfspill.html`, `golfspill.js`, `golfspill.css`, `bane3d.js`: golfspillet.
+- `golfspill.html`, `golfspill.js`, `golfspill.css`, `nett.js`, `bane3d.js`: golfspillet.
 - `sw.js`: gjør at appen virker uten nett.
 
 ## Golfspillet
 
-En til fire spillere, på samme telefon eller hver sin. På hver sin telefon lager én spiller et spill og deler koden.
+En til fire spillere, på samme telefon eller hver sin. På hver sin telefon sender én spiller en lenke, og alle spiller i sitt eget tempo.
 
-Telefonene kobles direkte sammen med PeerJS (WebRTC). Den gratis tjenesten til PeerJS (`0.peerjs.com`) brukes til å finne hverandre, så dette krever nett og at tjenesten er oppe. Direkte kobling betyr også at spillerne i prinsippet kan se hverandres IP-adresse. Vil du drive koblingstjenesten selv, kjør pakken `peer` og sett for eksempel `window.HOF_PEER={host:'din.server',port:443,secure:true}` før `golfspill.js` lastes.
+Hver telefon legger sin egen stilling på en åpen meldingstjeneste (MQTT) og leser de andres. Siste stilling ligger der i ett døgn, så spillet tåler at noen bytter app eller mister nettet. Det brukes to gratis tjenester samtidig, `broker.emqx.io` og `broker.hivemq.com`, i tilfelle den ene er nede. Navn og stilling er kryptert med spillkoden, men koden er kort, så ikke bruk det til noe hemmelig.
 
-Verten må ha siden åpen hele tiden.
+Tjenestene er laget for testing og hobbybruk og har ingen garanti. Blir spillet mye brukt, bør du sette opp din egen MQTT-tjeneste og sette `window.HOF_TJENESTER=['wss://din.server/mqtt']` før `nett.js` lastes.
 
 ## Før den deles offentlig
 
@@ -40,4 +40,4 @@ Verten må ha siden åpen hele tiden.
 
 ## Kilder
 
-Kartverket (høydedata og kart), OpenStreetMap-bidragsytere (ODbL), hofgolfklubb.no (lengder, par, index, slope, lokale regler). Three.js r128 (MIT), PeerJS 1.5.4 (MIT) og Familjen Grotesk (OFL), se `vendor/`.
+Kartverket (høydedata og kart), OpenStreetMap-bidragsytere (ODbL), hofgolfklubb.no (lengder, par, index, slope, lokale regler). Three.js r128 (MIT), qrcode-generator 2.0.4 (MIT) og Familjen Grotesk (OFL), se `vendor/`.
