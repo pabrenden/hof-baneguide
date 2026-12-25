@@ -17,6 +17,7 @@ GPS krever https. Det har GitHub Pages.
 
 ## Filer
 
+- `ikoner/logo.png`: klubbens logo. Den tilhører Hof Golfklubb.
 - `innhold.js`: tips, greenmål og lokale regler. Trygg å redigere.
 - `bane.json`: kart, terreng, trær, utslag og lengder.
 - `index.html`, `app.js`, `stil.css`: spillemodus, score og innstillinger.
@@ -29,6 +30,8 @@ GPS krever https. Det har GitHub Pages.
 En til fire spillere, på samme telefon eller hver sin. På hver sin telefon sender én spiller en lenke, og alle spiller i sitt eget tempo.
 
 Hver telefon legger sin egen stilling på en åpen meldingstjeneste (MQTT) og leser de andres. Siste stilling ligger der i ett døgn, så spillet tåler at noen bytter app eller mister nettet. Det brukes to gratis tjenester samtidig, `broker.emqx.io` og `broker.hivemq.com`, i tilfelle den ene er nede. Navn og stilling er kryptert med spillkoden, men koden er kort, så ikke bruk det til noe hemmelig.
+
+Den som registrerer seg, får en profil på telefonen sin (navn og en tilfeldig id, uten passord). Navnet, om du er på nett og highscoren din er synlig for alle som har spillet åpent. Topplista ligger hos de samme tjenestene, og hver telefon husker den og legger den tilbake hvis den forsvinner. Det finnes ingen kontroll mot juks.
 
 Tjenestene er laget for testing og hobbybruk og har ingen garanti. Blir spillet mye brukt, bør du sette opp din egen MQTT-tjeneste og sette `window.HOF_TJENESTER=['wss://din.server/mqtt']` før `nett.js` lastes.
 
