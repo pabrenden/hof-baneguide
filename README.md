@@ -25,6 +25,7 @@ GPS krever https. Det har GitHub Pages.
 - `index.html`, `golfspill.js`, `golfspill.css`, `nett.js`, `bane3d.js`: golfspillet, som er forsiden.
 - `regler.js`: spillformer, hcp og poeng. Ingen skjerm eller nett, så den kan testes i node.
 - `golfspill.html`: sender gamle lenker videre til forsiden.
+- `pynt.js`: sponsorskilt og Jens i traktoren. Bare til å se på, påvirker ikke ballen eller scoren. Hvilken sponsor som står på hvilket hull, endres øverst i filen. Bildene ligger i `sponsorer/`.
 - `sw.js`: gjør at appen virker uten nett.
 
 ## Golfspillet
