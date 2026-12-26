@@ -28,4 +28,4 @@ function tikk(dt,cam){let r=false;for(const o of F.values()){if(!o.xy)continue;l
     if(o.fly){const f=o.fly;r=true;if(f.vent>0)f.vent-=dt;else{f.i=Math.min(f.P.length-1,f.i+dt*66.7);const j=f.i|0;o.b.visible=vis;fast(o.b,f.P[j],d);o.l.visible=vis;o.l.geometry.dispose();o.l.geometry=new THREE.BufferGeometry().setFromPoints(f.P.slice(0,j+1).filter((_,i)=>i%3==0||i==j).map(a=>V(a[0],a[2]+.05,a[1])));if(f.i>=f.P.length-1){o.fly=null;o.l.visible=false}}}
     else if(o.ball){const bp=V(o.ball[0],bakke(...o.ball),o.ball[1]);o.b.visible=bp.distanceTo(cam.position)<250;fast(o.b,o.ball,bp.distanceTo(cam.position))}else o.b.visible=false}
   return r}
-return{sett,slag,tikk,tom(){[...F.keys()].forEach(vekk)},get antall(){return F.size}}};
+return{sett,slag,tikk,fly:id=>{const o=F.get(id);return o&&o.fly?o.fly.i|0:-1},tom(){[...F.keys()].forEach(vekk)},get antall(){return F.size}}};

@@ -7,6 +7,8 @@ const FORMER={
   match:{n:'Matchspill',u:'Vinn flest hull',flere:true},
   best:{n:'Best ball',u:'To lag. Den beste ballen på laget teller på hvert hull',flere:true,lag:true},
   enk:{n:'Én kølle',u:'Velg én kølle og bruk den på alle slag, også putting'},
+  uke:{n:'Ukens turnering',u:'9 hull med nye flagg hver uke',egen:true},
+  dag:{n:'Dagens slag',u:'Ett forsøk. Nærmest flagget vinner',egen:true},
   km:{n:'Klubbmesterskap',u:'18 hull. Beste runde denne måneden teller på lista'}};
 // Course rating og slope fra klubben, par 66. Samme tall som i baneguiden.
 const CR={h:[[65.0,122],[64.3,120]],d:[[69.7,125],[68.5,122]]};
@@ -19,7 +21,7 @@ const motTxt=d=>d?(d>0?'+':'−')+Math.abs(d):'par';
 /* P: [{id,navn,s:{hull:slag},hc,lag,ute}] → {kol,rader:[{id,ider,navn,celler,verdi,n,kort}],leder:[navn]}. Høyest verdi er best. */
 function regn(form,P,liste,H,hcp){
   const net=(p,h)=>p.s[h]-(hcp?tildelt(p.hc,H[h].ix):0),spilt=p=>liste.filter(h=>p.s[h]),sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);let rader,kol;
-  const vis=hcp||form=='km';
+  const vis=hcp||form=='km'||form=='uke';
   if(form=='stable'){kol=['Spiller','Hull','Slag','Poeng'];rader=P.map(p=>{const S=spilt(p),v=sum(S,h=>Math.max(0,2+H[h].par-net(p,h)));return{id:p.id,navn:p.navn,n:S.length,verdi:v,celler:[S.length,sum(S,h=>p.s[h])||'–',v],kort:v+' poeng'}})}
   else if(form=='match'){const W=new Map(P.map(p=>[p.id,0]));let k=0;
     for(const h of liste){const A=P.filter(p=>p.s[h]);if(A.length<2||P.some(p=>!p.s[h]&&!p.ute))continue;k++;const m=Math.min(...A.map(p=>net(p,h))),v=A.filter(p=>net(p,h)==m);if(v.length==1)W.set(v[0].id,W.get(v[0].id)+1)}
@@ -30,5 +32,12 @@ function regn(form,P,liste,H,hcp){
   // Den som gikk av banen etter to gode hull, vinner ikke over dem som fullførte
   const hele=form=='stable'||form=='match'?[]:rader.filter(r=>r.n==liste.length),med=hele.length?hele:rader,topp=med.length?med[0].verdi:0;
   return{kol,rader,avgjort:rader.avgjort,leder:med.filter(r=>r.verdi==topp).map(r=>r.navn)}}
-rot.HofRegler={FORMER,CR,lesHcp,visHcp,spillehcp,tildelt,regn,motTxt};
+/* ---------- dagen og uka, alltid norsk tid, så alle spiller det samme ---------- */
+const DF=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}),dato=(t=Date.now())=>DF.format(t),dagN=(t=Date.now())=>'d'+dato(t);
+const ukeN=(t=Date.now())=>{const d=new Date(dato(t)+'T12:00Z');d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const a=d.getUTCFullYear();return'u'+a+'-'+String(Math.ceil((d-Date.UTC(a,0,1))/864e5/7)).padStart(2,'0')};
+// Annenhver uke hull 1–9 og 10–18
+const ukeListe=k=>Array.from({length:9},(_,i)=>i+(+k.slice(6)%2?0:9)),ukedag=(t=Date.now())=>(new Date(dato(t)+'T12:00Z').getUTCDay()+6)%7;
+const kast=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;x=Math.imul(x,3266489917)>>>0;return(x^x>>>16)>>>0};
+const netto=(s,liste,H,hc)=>hc===null||hc===undefined?null:liste.reduce((a,h)=>a+s[h]-H[h].par-tildelt(hc,H[h].ix),0);
+rot.HofRegler={dagN,ukeN,ukeListe,ukedag,kast,netto,dato,FORMER,CR,lesHcp,visHcp,spillehcp,tildelt,regn,motTxt};
 })(typeof window=='undefined'?globalThis:window);
