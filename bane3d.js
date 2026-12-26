@@ -2,7 +2,7 @@
 // lagBane(D, hts, renderer) gir en ferdig scene med terreng, vann, hus, trær og kraftlinje.
 window.lagBane=(D,hts,ren,valg={})=>{
 const H=D.holes,V=(x,h,y)=>new THREE.Vector3(x,h,-y),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const hAt=(x,y)=>{const u=Math.max(0,Math.min(D.nx-1.001,(x-D.X0)/2)),v=Math.max(0,Math.min(D.ny-1.001,(D.Y1-y)/2)),i=u|0,j=v|0,a=u-i,b=v-j,g=(m,n)=>hts[n*D.nx+m];return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
+const hAt=valg.hoyde;
 const pairs=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 const fin=!!valg.fin,TID={value:0},lin=c=>new THREE.Color(c).convertSRGBToLinear();
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -68,7 +68,13 @@ sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-560;sc.right=560;sc.top=
   const n=D.nx*D.ny,pos=new Float32Array(n*3),uv=new Float32Array(n*2),ix=new Uint32Array((D.nx-1)*(D.ny-1)*6);let k=0;
   for(let j=0;j<D.ny;j++)for(let i=0;i<D.nx;i++){const o=j*D.nx+i;pos.set([D.X0+i*2,hts[o],-(D.Y1-j*2)],o*3);uv.set([i/(D.nx-1),1-j/(D.ny-1)],o*2);if(i<D.nx-1&&j<D.ny-1){ix.set([o,o+D.nx,o+1,o+1,o+D.nx,o+D.nx+1],k);k+=6}}
   let G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.setIndex(new THREE.BufferAttribute(ix,1));G.computeVertexNormals();
-  const T=new THREE.Mesh(G,jord());T.receiveShadow=true;T.castShadow=true;scene.add(T);
+  const JM=jord(),T=new THREE.Mesh(G,JM);T.receiveShadow=true;T.castShadow=true;scene.add(T);
+  // Greenene har finere trekanter. Rutene de dekker, tas ut av det grove terrenget, og lyset jevnes ut mot kanten så skjøten ikke synes
+  if(D.finR&&D.fin.length){const N=G.attributes.normal,ny=new Uint32Array(ix.length);let m=0;for(let j=0,q=0;j<D.ny-1;j++)for(let i=0;i<D.nx-1;i++,q+=6)if(!D.finR[j*D.nx+i]){ny.set(ix.subarray(q,q+6),m);m+=6}
+    for(const p of D.fin){const c=p.nx*p.ny,po=new Float32Array(c*3),no=new Float32Array(c*3),u=new Float32Array(c*2),f=new Uint32Array((p.nx-1)*(p.ny-1)*6);let t=0;for(let j=0;j<p.ny;j++)for(let i=0;i<p.nx;i++){const o=j*p.nx+i,z=(a,b)=>p.z[Math.max(0,Math.min(p.ny-1,b))*p.nx+Math.max(0,Math.min(p.nx-1,a))],gx=(z(i+1,j)-z(i-1,j)),gz=(z(i,j+1)-z(i,j-1)),l=Math.hypot(gx,gz,1),e=Math.min(1,Math.min(i,j,p.nx-1-i,p.ny-1-j)/5),I=p.i+(i>>2),J=p.j+(j>>2),a=(i&3)/4,b=(j&3)/4,I2=Math.min(D.nx-1,I+1),J2=Math.min(D.ny-1,J+1);
+        const g=k=>{const w=(x,y)=>N.array[(y*D.nx+x)*3+k];return(w(I,J)*(1-a)+w(I2,J)*a)*(1-b)+(w(I,J2)*(1-a)+w(I2,J2)*a)*b},n=[-gx/l,1/l,-gz/l].map((v,k)=>v*e+g(k)*(1-e)),L=Math.hypot(...n);po.set([D.X0+p.i*2+i/2,p.z[o],-(D.Y1-p.j*2-j/2)],o*3);no.set(n.map(v=>v/L),o*3);u.set([(p.i+i/4)/(D.nx-1),1-(p.j+j/4)/(D.ny-1)],o*2);if(i<p.nx-1&&j<p.ny-1){f.set([o,o+p.nx,o+1,o+1,o+p.nx,o+p.nx+1],t);t+=6}}
+      const F=new THREE.BufferGeometry();F.setAttribute('position',new THREE.BufferAttribute(po,3));F.setAttribute('normal',new THREE.BufferAttribute(no,3));F.setAttribute('uv',new THREE.BufferAttribute(u,2));F.setIndex(new THREE.BufferAttribute(f,1));const M=new THREE.Mesh(F,JM);M.receiveShadow=true;scene.add(M)}
+    G.setIndex(new THREE.BufferAttribute(ny.slice(0,m),1))}
   // omland: kanten føres ut til en flate i det fjerne
   const ring=[];for(let i=0;i<D.nx;i++)ring.push([i,0]);for(let j=1;j<D.ny;j++)ring.push([D.nx-1,j]);for(let i=D.nx-2;i>=0;i--)ring.push([i,D.ny-1]);for(let j=D.ny-2;j>=0;j--)ring.push([0,j]);
   const rp=[],rc=[],ri=[],cx=(D.X0+D.X1)/2,cy=(D.Y0+D.Y1)/2,cA=new THREE.Color('#6f9148').convertSRGBToLinear(),cB=new THREE.Color('#5b7f55').convertSRGBToLinear();
