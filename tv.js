@@ -28,11 +28,12 @@ let sT;function stor(a,b,ms=3200){S.textContent=a;if(b)S.append(el('small','',b)
 const navn=(a,b)=>{N1.textContent=a;N2.textContent=b||''};
 /* ---------- kamera ---------- */
 let kam=null,naa={p:new THREE.Vector3(-330,210,330),t:new THREE.Vector3(-150,66,-40)},myk=2.2;
+cam.position.copy(naa.p);cam.lookAt(naa.t);
 const over=(x,y,h)=>V(x,Math.max(bakke(x,y)+h,bakke(x,y)+1.2),y);
 // Står et tre for nær kameraet, flyttes det til en ledig side
 const fritt=(x,y)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of c.TRE.get(((x>>3)+i)+','+((y>>3)+j))||[])if(Math.hypot(t[0]-x,t[1]-y)<t[2]*.2+1)return false;return true};
 function bak(p,mot,b,h){const a=Math.atan2(mot[1]-p[1],mot[0]-p[0]);for(const[w,k]of[[.28,1],[-.28,1],[0,1],[.6,.8],[-.6,.8],[0,.6],[0,.35]]){const x=p[0]-Math.cos(a+w)*b*k,y=p[1]-Math.sin(a+w)*b*k;if(fritt(x,y))return{p:V(x,Math.max(bakke(x,y),bakke(...p))+h,y),t:V(p[0]+Math.cos(a)*b*1.6,bakke(...p)+h*.35,p[1]+Math.sin(a)*b*1.6)}}return{p:V(p[0]-Math.cos(a)*2,bakke(...p)+h+1,p[1]-Math.sin(a)*2),t:V(p[0]+Math.cos(a)*20,bakke(...p)+1,p[1]+Math.sin(a)*20)}}
-const klipp=()=>{const k=kam();naa={p:k.p.clone(),t:k.t.clone()}};
+const klipp=()=>{const k=kam();naa={p:k.p.clone(),t:k.t.clone()};cam.position.copy(naa.p);cam.lookAt(naa.t)};
 function trent(T){const h=c.trHull(T.s,T.m);c.settG({liste:[0],i:0,tr:T.s,maal:T.m,tee:0,fase:'tv',folk:[{navn:'',pos:[...h.tee[0]],s:{},slag:0}],tur:0,vind:[0,0],form:'tr',start:0,r:1,ts:{},tb:[]});return h}
 function hull(i,K0){const h=c.hullMed(i,K0);c.settG({liste:[i],i:0,K:K0||undefined,tee:0,fase:'tv',folk:[{navn:'',pos:[...h.tee[0]],s:{},slag:0}],tur:0,vind:c.vindFor(K0||'tv',i),form:'tv',start:0,r:1});return h}
 /* ---------- regi: slag går foran alt annet, så bytter den mellom spillerne, og ellers flyr den over banen ---------- */

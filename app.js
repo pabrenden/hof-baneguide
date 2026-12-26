@@ -135,7 +135,7 @@ function kobl(){
  c.onwheel=e=>{e.preventDefault();vis.z=Math.max(.35,Math.min(16,vis.z*(e.deltaY<0?1.12:.89)));fri=true;tegn()};
  const ro=new ResizeObserver(()=>{if(!fri)vis=null;tegn()});ro.observe($('kart'));
  addEventListener('hashchange',()=>{const m=/^#hull-(\d+)$/.exec(location.hash);if(m&&m[1]>0&&m[1]<19&&m[1]-1!=cur)ga(m[1]-1)});if(document.fonts)document.fonts.ready.then(tegn)}
-(async()=>{try{$('status').innerHTML='<span>Henter kartet …</span>';const r=await fetch('bane.json');if(!r.ok)throw Error(r.status);D=await r.json();H=D.holes;const b=atob(D.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);hts=Float32Array.from(new Uint16Array(u.buffer),v=>v/100+D.zmin);
+(async()=>{try{$('status').innerHTML='<span>Henter kartet …</span>';const r=await fetch('bane.json',{cache:'no-cache'});if(!r.ok)throw Error(r.status);D=await r.json();H=D.holes;const b=atob(D.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);hts=Float32Array.from(new Uint16Array(u.buffer),v=>v/100+D.zmin);
  tegnBanen();kobl();const m=/^#hull-(\d+)$/.exec(location.hash);ga(m&&m[1]>0&&m[1]<19?m[1]-1:+les('hull',0)||0);{const u=HofFlagg.lagret();if(u&&u.k){HofGreen.bruk(D,u.k);tegnBanen()}HofFlagg.hent(u=>{HofGreen.bruk(D,u.k);tegnBanen();tall();tegn()})}window.__hof={tilGeo,H,ga,vis:()=>vis,skjerm};
  if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='127.0.0.1'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}
  catch(e){console.error(e);$('status').innerHTML='<span>Kartet kunne ikke lastes. Sjekk nettet og prøv igjen.</span>'}})();
