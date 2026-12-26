@@ -9,6 +9,7 @@ const FORMER={
   enk:{n:'Én kølle',u:'Velg én kølle og bruk den på alle slag, også putting'},
   uke:{n:'Ukens turnering',u:'9 hull med nye flagg hver uke',egen:true},
   dag:{n:'Dagens slag',u:'Ett forsøk. Nærmest flagget vinner',egen:true},
+  tr:{n:'Trening',u:'Driving range, chipping og putting',egen:true},
   km:{n:'Klubbmesterskap',u:'18 hull. Beste runde denne måneden teller på lista'}};
 // Course rating og slope fra klubben, par 66. Samme tall som i baneguiden.
 const CR={h:[[65.0,122],[64.3,120]],d:[[69.7,125],[68.5,122]]};
