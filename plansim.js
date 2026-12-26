@@ -50,7 +50,10 @@ function lagGreen(B,pin,h){const R=26,N=R*2+1,x0=pin[0]-R,y0=pin[1]-R,M=(R+4)*4+
   const at=T=>(x,y)=>{const i=Math.max(0,Math.min(M-1,Math.round((x-X)*2))),j=Math.max(0,Math.min(M-1,Math.round((y-Y)*2)));return T[j*M+i]},gx=at(GX),gy=at(GY),nul=()=>0,F=[];const flat=d=>{const k=Math.max(1,Math.round(d*2));return F[k]??(F[k]=puttVerdi(nul,nul,0,-k/2,0,[0,0],h).e)},zp=B.hoyde(...pin),E=new Float32Array(N*N).fill(NaN);
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i,y=y0+j;let paa=false;for(const[a,b]of[[0,0],[.9,0],[-.9,0],[0,.9],[0,-.9]])if(B.lie(x+a,y+b)==GREEN)paa=true;if(!paa)continue;const d=Math.hypot(x-pin[0],y-pin[1]);E[j*N+i]=d<.6?0:Math.max(-.2,Math.min(1.3,puttVerdi(gx,gy,zp-B.hoyde(x,y),x,y,pin,h).e-flat(d)))}
   const ekstra=(x,y)=>{const u=x-x0,v=y-y0;if(u<0||v<0||u>=N-1||v>=N-1)return 0;const i=u|0,j=v|0,a=u-i,b=v-j;let s=0,w=0;for(const[p,q,k]of[[i,j,(1-a)*(1-b)],[i+1,j,a*(1-b)],[i,j+1,(1-a)*b],[i+1,j+1,a*b]]){const e=E[q*N+p];if(e==e){s+=e*k;w+=k}}return w?s/w:0};
-  return{ekstra,gx,gy,pin,snitt:(x,y)=>putt(dist([x,y],pin),h)+ekstra(x,y)}}
+  // Lite green å spille på: ligger ballen utenfor greenen på samme side som flagget, er innspillet vanskeligere
+  const KA=[];for(let i=0;i<48;i++){let d=0;while(d<30&&B.lie(pin[0]+Math.cos(i*.1309)*d,pin[1]+Math.sin(i*.1309)*d)==GREEN)d+=.5;KA.push(d)}
+  const kort=(x,y)=>{const k=(Math.round(Math.atan2(y-pin[1],x-pin[0])/.1309)+48)%48,z=B.hoyde(x,y)-zp;return Math.max(-.12,Math.min(.4,(8-KA[k])*.035+Math.max(-1.5,Math.min(1.5,z))*.05))};
+  return{ekstra,kort,gx,gy,pin,snitt:(x,y)=>putt(dist([x,y],pin),h)+ekstra(x,y)}}
 /* ---------- selve slaget ---------- */
 const terning=s=>()=>((s=(s*16807)%2147483647)-1)/2147483646;
 let NORM=null;function normal(n){if(NORM&&NORM.length>=n*4)return NORM;const r=terning(48271),o=new Float32Array(Math.max(n,1000)*4);for(let i=0;i<o.length;i+=4){const a=Math.sqrt(-2*Math.log(1-r()*.99999)),b=6.2831853*r();o[i]=a*Math.cos(b);o[i+1]=a*Math.sin(b);o[i+2]=r();o[i+3]=r()}return NORM=o}
@@ -65,7 +68,7 @@ function slag(o){const{bane,S,E,fra,k,pin}=o,n=o.n||1000,Z=normal(n),B=bane,u=B.
     let l=B.lie(x,y),str=0;
     if(!truffet&&l!=VANN&&l!=BUNKER&&l!=HUS){const rull=d*k.rull*(bom?2:1)*(l==FAIRWAY||l==VEI?1:l==GREEN?.75:.4)*(.6+r1*.8),MR=l==GREEN?.1:l==FAIRWAY||l==VEI?.17:.4;let igjen=rull,cx=c,cy=s;for(let j=0;j<45&&igjen>.4;j++){const st=Math.min(2,igjen),f=B.fall(x,y),op=f[0]*cx+f[1]*cy,si=-f[0]*cy+f[1]*cx,dr=Math.max(-.35,Math.min(.35,-.357*si/MR*st/Math.max(1.5,igjen)));igjen-=st*Math.max(.3,1+op*RU/MR);const q=Math.cos(dr),w=Math.sin(dr),nc=cx*q-cy*w;cy=cx*w+cy*q;cx=nc;x+=cx*st;y+=cy*st;l=B.lie(x,y);if(l==VANN||l==BUNKER)break}}
     if(l==VANN){str=1;straff++;tel[VANN]++;let e=0;const dx=x-fra[0],dy=y-fra[1],D=Math.hypot(dx,dy)||1;while(e<D&&B.lie(x-dx/D*e,y-dy/D*e)==VANN)e+=2;e+=3;ut[i*2]=x;ut[i*2+1]=y;L[i]=VANN;const qx=x-dx/D*e,qy=y-dy/D*e,q=Math.hypot(pin[0]-qx,pin[1]-qy);sum+=2+E(q,ROUGH);sumd+=q;continue}
-    tel[l]++;ut[i*2]=x;ut[i*2+1]=y;L[i]=l;const q=Math.hypot(pin[0]-x,pin[1]-y);sum+=1+E(q,l)+(l==GREEN&&GR&&q<25?GR.ekstra(x,y):0);sumd+=q}
+    tel[l]++;ut[i*2]=x;ut[i*2+1]=y;L[i]=l;const q=Math.hypot(pin[0]-x,pin[1]-y);sum+=1+E(q,l)+(GR?l==GREEN&&q<25?GR.ekstra(x,y):l!=GREEN&&q<32?GR.kort(x,y):0:0);sumd+=q}
   return{ut,L,n,e:sum/n,tel:tel.map(t=>t/n),rest:sumd/n}}
 function traer(bane,fra,A,R){const T=bane.D.tree,c=Math.cos(A),s=Math.sin(A),o=[];for(let i=0;i<T.length;i+=3){if(T[i+2]<3)continue;const x=T[i]-fra[0],y=T[i+1]-fra[1],l=x*c+y*s;if(l<3||l>R)continue;if(Math.abs(y*c-x*s)<12+l*.45)o.push(T[i],T[i+1],T[i+2])}return o}
 /* Beste valg: prøver alle køller i mange retninger, og regner grundigere på de beste */
@@ -79,5 +82,5 @@ const naer=(P,q)=>{let b=1e9;for(let i=0;i<P.length-1;i++){const dx=P[i+1][0]-P[
 // Et vanlig sted å havne: punktet nærmest midten av slagene som ikke gikk i vann eller trær
 function typisk(r){const X=[],Y=[];for(let i=0;i<r.n;i++)if(r.L[i]!=VANN&&r.L[i]!=SKOG&&r.L[i]!=HUS){X.push(r.ut[i*2]);Y.push(r.ut[i*2+1])}if(!X.length)return[r.ut[0],r.ut[1]];const m=a=>[...a].sort((p,q)=>p-q)[a.length>>1],x=m(X),y=m(Y);let b=0,bd=1e9;X.forEach((v,i)=>{const d=Math.hypot(v-x,Y[i]-y);if(d<bd){bd=d;b=i}});return[X[b],Y[b]]}
 function plan(o){const P=[];let fra=o.fra;for(let i=0;i<6;i++){const d=dist(fra,o.pin),l=o.bane.lie(...fra);if(i&&(l==GREEN&&d<45||d<28))break;const L=beste({...o,fra,tee:i==0}),b=L[0],r=slag({...o,fra,tee:i==0,k:b.k,skala:b.skala,mot:b.mot,n:1000});P.push({fra,...b,e:r.e,tel:r.tel,alle:L.slice(0,4)});fra=typisk(r)}return P}
-rot.PlanSim={LIE,ROUGH,FAIRWAY,GREEN,BUNKER,VANN,VEI,HUS,SKOG,lagBane,leie,green,spiller,tabell,slag,beste,typisk,plan,putt,dist};
+rot.PlanSim={LIE,ROUGH,FAIRWAY,GREEN,BUNKER,VANN,VEI,HUS,SKOG,lagBane,leie,green,nullstill:()=>GL.clear(),spiller,tabell,slag,beste,typisk,plan,putt,dist};
 })(typeof window=='undefined'?globalThis:window);

@@ -1,0 +1,21 @@
+'use strict';
+/* Tegning av én green med fall, brukt av Shot Lab og greenkeeper-verktøyet, og bruk av kanter greenkeeperen har rettet. */
+(rot=>{
+const TRINN=[[0,[70,150,235]],[.012,[90,200,170]],[.028,[250,225,80]],[.05,[250,140,50]],[.08,[225,50,45]]],fallFarge=s=>{for(let i=1;i<TRINN.length;i++)if(s<TRINN[i][0]){const t=(s-TRINN[i-1][0])/(TRINN[i][0]-TRINN[i-1][0]);return TRINN[i][1].map((v,j)=>TRINN[i-1][1][j]*(1-t)+v*t|0)}return TRINN[4][1]};
+const inni=(F,x,y)=>{let c=false;for(let i=0,j=F.length-2;i<F.length;j=i,i+=2)if((F[i+1]>y)!=(F[j+1]>y)&&x<(F[j]-F[i])*(y-F[i+1])/(F[j+1]-F[i+1])+F[i])c=!c;return c};
+const kant=(F,x,y)=>{let m=1e9;for(let i=0,j=F.length-2;i<F.length;j=i,i+=2){const dx=F[j]-F[i],dy=F[j+1]-F[i+1],t=Math.max(0,Math.min(1,((x-F[i])*dx+(y-F[i+1])*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(x-F[i]-dx*t,y-F[i+1]-dy*t))}return m};
+const grad=(B,x,y,e=.5)=>[(B.hoyde(x+e,y)-B.hoyde(x-e,y))/2/e,(B.hoyde(x,y+e)-B.hoyde(x,y-e))/2/e];
+function flagg(g,f,farge='#c91d29',s=1){g.fillStyle='#0f1c14';g.beginPath();g.arc(...f,4.5*s,0,7);g.fill();g.strokeStyle='#0f1c14';g.lineWidth=2.5*s;g.beginPath();g.moveTo(...f);g.lineTo(f[0],f[1]-30*s);g.stroke();g.fillStyle=farge;g.beginPath();g.moveTo(f[0],f[1]-31*s);g.lineTo(f[0]+20*s,f[1]-23*s);g.lineTo(f[0],f[1]-15*s);g.fill()}
+function tegn(g,{D,B,gi,pin,z,skjerm,farge=true,piler=true,trykk=false,verdi=null}){const F=D.green[gi],m=[F[0],F[1]],sti=(f,n=0)=>{g.beginPath();for(let i=n;i<f.length;i+=2)g[i==n?'moveTo':'lineTo'](...skjerm([f[i],f[i+1]]));g.closePath()},naer=(f,n)=>Math.hypot(f[n]-m[0],f[n+1]-m[1])<80;
+  D.water.forEach(f=>{if(naer(f,1)){sti(f,1);g.fillStyle=trykk?'#cfe3ee':'#24779f';g.fill();if(trykk){g.lineWidth=1;g.strokeStyle='#24779f';g.stroke()}}});D.bunker.forEach(f=>{if(naer(f,0)){sti(f);g.fillStyle=trykk?'#f1ead6':'#dccb9c';g.fill();g.lineWidth=1.5;g.strokeStyle='#a08851';g.stroke()}});g.save();sti(F);g.fillStyle=trykk?'#fff':'#a5d981';g.fill();g.clip();
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<F.length;i+=2){x0=Math.min(x0,F[i]);x1=Math.max(x1,F[i]);y0=Math.min(y0,F[i+1]);y1=Math.max(y1,F[i+1])}const S=.5,r=S*z*.75;if(farge)for(let x=x0;x<=x1;x+=S)for(let y=y0;y<=y1;y+=S){const c=verdi?verdi(x,y):fallFarge(Math.hypot(...grad(B,x,y)));if(!c)continue;g.fillStyle='rgb('+c.join()+')';g.beginPath();g.arc(...skjerm([x,y]),r,0,7);g.fill()}
+  // piler: den veien ballen ruller, lengre der det er brattere
+  if(piler){g.lineCap=g.lineJoin='round';const A=Math.max(1.6,(trykk?26:19)/z);for(let x=x0+A/2;x<=x1;x+=A)for(let y=y0+A/2;y<=y1;y+=A){const q0=grad(B,x,y),a=-q0[0],b=-q0[1],n=Math.hypot(a,b);if(n<.006||!inni(F,x,y))continue;const l=Math.min(1,.45+n*9)*A*.42,u=a/n,v=b/n,p=skjerm([x-u*l,y-v*l]),q=skjerm([x+u*l,y+v*l]),w=Math.atan2(q[1]-p[1],q[0]-p[0]);for(const[c,t]of trykk?[['#8fa396',1.6]]:[['#0f1c14',4],['#fff',2]]){g.strokeStyle=c;g.lineWidth=t;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.moveTo(q[0]-6*Math.cos(w-.6),q[1]-6*Math.sin(w-.6));g.lineTo(...q);g.lineTo(q[0]-6*Math.cos(w+.6),q[1]-6*Math.sin(w+.6));g.stroke()}}}
+  g.restore();sti(F);g.lineWidth=2;g.strokeStyle='#0f1c14';g.stroke();if(pin)flagg(g,skjerm(pin))}
+// Punktene greenkeeperen har satt [x*10,y*10,...] blir til en jevn kant
+function kontur(k){const n=k.length/2,o=[],P=i=>{i=(i%n+n)%n;return[k[i*2]/10,k[i*2+1]/10]};for(let i=0;i<n;i++){const a=P(i-1),b=P(i),c=P(i+1),d=P(i+2);for(let s=0;s<4;s++){const t=s/4;for(const q of[0,1])o.push(+(.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t*t*t)).toFixed(2))}}return o}
+function bruk(D,k){D.green0=D.green0||D.green.map(g=>g.slice());D.green=D.green0.map((g,i)=>k&&Array.isArray(k[i])&&k[i].length>=16?kontur(k[i]):g)}
+// Jevnt fordelte punkter langs en kant
+function punkter(F,n){const P=[];for(let i=0;i<F.length;i+=2)P.push([F[i],F[i+1]]);P.push(P[0]);const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const o=[];for(let k=0,i=1;k<n;k++){const s=L[L.length-1]*k/n;while(L[i]<s)i++;const t=(s-L[i-1])/(L[i]-L[i-1]||1);o.push(Math.round((P[i-1][0]+(P[i][0]-P[i-1][0])*t)*10),Math.round((P[i-1][1]+(P[i][1]-P[i-1][1])*t)*10))}return o}
+rot.HofGreen={fallFarge,tegn,flagg,inni,kant,grad,kontur,bruk,punkter};
+})(typeof window=='undefined'?globalThis:window);

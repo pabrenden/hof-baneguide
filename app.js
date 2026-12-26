@@ -14,7 +14,8 @@ let D,H,hts,cur=0,gps=null,watch=null,sim=null,mal=null,base,vis=null,lock=null,
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),pairs=(f,k=0)=>{const o=[];for(let i=k;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 const fraGeo=(la,lo)=>[(lo-LO0)*KX0,(la-LA0)*KY0],tilGeo=p=>[LA0+p[1]/KY0,LO0+p[0]/KX0];
 const hAt=(x,y)=>{const u=Math.max(0,Math.min(D.nx-1.001,(x-D.X0)/2)),v=Math.max(0,Math.min(D.ny-1.001,(D.Y1-y)/2)),i=u|0,j=v|0,a=u-i,b=v-j,g=(m,n)=>hts[n*D.nx+m];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
-const h=()=>H[cur],flaggPos=()=>{const o=h(),k=runde.f[cur];if(k==1)return o.pin;const v=o.land.length?o.land[o.land.length-1]:o.tee[tee],l=dist(v,o.pin),d=k?o.ends[1]*.6:-o.ends[0]*.6;return[o.pin[0]+(o.pin[0]-v[0])/l*d,o.pin[1]+(o.pin[1]-v[1])/l*d]};
+const dagens=()=>HofFlagg.forDato(HofFlagg.lagret(),H[cur].gi);
+const h=()=>H[cur],flaggPos=()=>{const o=h(),k=runde.f[cur],kf=k==1&&dagens();if(kf)return kf.p;if(k==1||k==3)return o.pin;const v=o.land.length?o.land[o.land.length-1]:o.tee[tee],l=dist(v,o.pin),d=k?o.ends[1]*.6:-o.ends[0]*.6;return[o.pin[0]+(o.pin[0]-v[0])/l*d,o.pin[1]+(o.pin[1]-v[1])/l*d]};
 const paaBanen=()=>{const p=sim||gps&&gps.p;if(!p)return null;return Math.min(...H.map(o=>dist(p,o.pin)))<560?p:null},her=()=>paaBanen()||h().tee[tee];
 const vei=full=>{if(inn.turn&&!full)return[her(),flaggPos()];const p=her(),f=flaggPos(),lengst=Math.max(0,...inn.koller.map(k=>k[1]));if(paaBanen()&&dist(p,h().tee[tee])>40&&dist(p,f)<=lengst+8)return[p,f];return[p,...h().land.filter(q=>dist(p,q)>60&&dist(q,f)<dist(p,f)-30),f]},veiLen=P=>P.slice(1).reduce((s,p,i)=>s+dist(P[i],p),0);
 // for- og bakkant av greenen sett fra der du står
@@ -50,8 +51,8 @@ function tegn(){if(!base||$('spill').hidden)return;const cv=$('c'),q=Math.min(de
   hinder().forEach(o=>lapp(o.b-o.a>4?o.a+'–'+o.b:''+o.a,o.c,o.w?'#0d4f78':'#f6e7ba',o.w?'#fff':'#0f1c14'))}
 /* ---------- tall og kølle ---------- */
 function kolle(d,dh){const s=d+dh,k=inn.koller.filter(k=>k[1]>0).sort((a,b)=>a[1]-b[1]);if(!k.length||s<20)return null;const m=k[k.length-1];if(s>m[1]+8)return{n:m[0],s,rest:s-m[1]};return{n:k.reduce((a,b)=>Math.abs(b[1]-s)<Math.abs(a[1]-s)?b:a)[0],s}}
-function tall(){const A=her(),B=flaggPos(),P=vei(1),paa=paaBanen(),L=paa?dist(A,B):veiLen(P),knekk=!paa?veiLen(P)-dist(A,B):0,gg=green(A);$('gf').textContent=Math.round(gg[0]+knekk);$('gb').textContent=Math.round(gg[1]+knekk);$('gm').textContent=!paa&&runde.f[cur]==1?h().len[tee]:Math.round(L);
-  $('fl').textContent=['Flagg foran','Midten','Flagg bak'][runde.f[cur]];$('flagg').innerHTML='<i></i>'+['Foran','Midt','Bak'][runde.f[cur]];
+function tall(){const A=her(),B=flaggPos(),P=vei(1),paa=paaBanen(),L=paa?dist(A,B):veiLen(P),knekk=!paa?veiLen(P)-dist(A,B):0,gg=green(A);$('gf').textContent=Math.round(gg[0]+knekk);$('gb').textContent=Math.round(gg[1]+knekk);$('gm').textContent=!paa&&(runde.f[cur]==3||runde.f[cur]==1&&!dagens())?h().len[tee]:Math.round(L);
+  $('fl').textContent=['Flagg foran',dagens()?'Dagens flagg':'Midten','Flagg bak','Midten'][runde.f[cur]];$('flagg').innerHTML='<i></i>'+['Foran',dagens()?'I dag':'Midt','Bak','Midt'][runde.f[cur]];
   const T=mal||(P.length>2&&!inn.turn?P[1]:B),d=dist(A,T),dh=hAt(...T)-hAt(...A),k=kolle(d,dh),til=mal?'til målet':T===B?'til flagget':'til fairway';
   $('kolle').innerHTML=inn.turn?`<b>${Math.round(d)} m</b> ${til}<br>Turneringsmodus`:k?`<b>${esc(k.n)}</b> ${til}<br>${Math.round(d)} m${Math.abs(dh)>=2?`, spiller som ${Math.round(k.s)}`:''}${k.rest?`, ${Math.round(k.rest)} m igjen`:''}`:d<20?'Kort spill rundt greenen':'Legg inn køllene dine under Mer';
   const pl=planen();if(pl&&!paa)$('kolle').innerHTML='<b>Planen din</b><br>'+pl.map((t,i)=>(i+1)+'. '+esc(t)).join('<br>');
@@ -122,7 +123,7 @@ function fane(f){['spill','score','mer'].forEach(i=>$(i).hidden=i!=f);document.q
 function ga(i){if(slagFra&&dist(slagFra.p,H[(i+18)%18].tee[tee])>300)slagFra=null;cur=(i+18)%18;mal=null;fri=false;$('varsel').hidden=true;$('tips').setAttribute('aria-expanded',false);if(sim)sim=h().tee[tee].slice();lagre('hull',cur);try{history.replaceState(null,'','#hull-'+(cur+1))}catch(e){}tall();tegn();if(!$('score').hidden)visScore()}
 function kobl(){
  $('prev').onclick=()=>ga(cur-1);$('next').onclick=()=>ga(cur+1);$('sp').onclick=()=>endre('s',1);$('sm').onclick=()=>endre('s',-1);$('pp').onclick=()=>endre('p',1);$('pm').onclick=()=>endre('p',-1);
- $('gps').onclick=()=>watch?stopp():startGps();$('maalslag').onclick=maalSlag;$('sentrer').onclick=()=>{fri=false;mal=null;tall();tegn()};$('flagg').onclick=()=>{runde.f[cur]=(runde.f[cur]+1)%3;lagre('runde',runde);tall();tegn()};
+ $('gps').onclick=()=>watch?stopp():startGps();$('maalslag').onclick=maalSlag;$('sentrer').onclick=()=>{fri=false;mal=null;tall();tegn()};$('flagg').onclick=()=>{runde.f[cur]=(runde.f[cur]+1)%(dagens()?4:3);lagre('runde',runde);tall();tegn()};
  $('tips').onclick=()=>{if($('tips').getAttribute('aria-expanded')=='true'){$('varsel').hidden=true;$('tips').setAttribute('aria-expanded',false);return}const r=HULLREGEL[h().g];varsle(TIPS[cur]+' Greenen måler '+GREENMAL[h().g-1]+'.');if(r){const p=document.createElement('p');p.style.marginTop='8px';p.innerHTML='<b>Lokal regel:</b> '+esc(r);$('varsel').querySelector('p').after(p)}$('tips').setAttribute('aria-expanded',true)};
  document.querySelectorAll('#fane button').forEach(b=>b.onclick=()=>fane(b.dataset.f));
  $('velg').onclick=()=>{const r=(a,b)=>`<div class="hull">${H.slice(a,b).map((o,i)=>`<button data-h="${a+i}" aria-current="${a+i==cur}">${a+i+1}</button>`).join('')}</div>`;dialog('<h2>Velg hull</h2><p>Første runde</p>'+r(0,9)+'<p>Andre runde, nye utslag</p>'+r(9,18));$('dlg').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{$('dlg').close();ga(+b.dataset.h);fane('spill')})};
@@ -135,7 +136,7 @@ function kobl(){
  const ro=new ResizeObserver(()=>{if(!fri)vis=null;tegn()});ro.observe($('kart'));
  addEventListener('hashchange',()=>{const m=/^#hull-(\d+)$/.exec(location.hash);if(m&&m[1]>0&&m[1]<19&&m[1]-1!=cur)ga(m[1]-1)});if(document.fonts)document.fonts.ready.then(tegn)}
 (async()=>{try{$('status').innerHTML='<span>Henter kartet …</span>';const r=await fetch('bane.json');if(!r.ok)throw Error(r.status);D=await r.json();H=D.holes;const b=atob(D.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);hts=Float32Array.from(new Uint16Array(u.buffer),v=>v/100+D.zmin);
- tegnBanen();kobl();const m=/^#hull-(\d+)$/.exec(location.hash);ga(m&&m[1]>0&&m[1]<19?m[1]-1:+les('hull',0)||0);window.__hof={tilGeo,H,ga,vis:()=>vis,skjerm};
+ tegnBanen();kobl();const m=/^#hull-(\d+)$/.exec(location.hash);ga(m&&m[1]>0&&m[1]<19?m[1]-1:+les('hull',0)||0);{const u=HofFlagg.lagret();if(u&&u.k){HofGreen.bruk(D,u.k);tegnBanen()}HofFlagg.hent(u=>{HofGreen.bruk(D,u.k);tegnBanen();tall();tegn()})}window.__hof={tilGeo,H,ga,vis:()=>vis,skjerm};
  if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='127.0.0.1'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})}
  catch(e){console.error(e);$('status').innerHTML='<span>Kartet kunne ikke lastes. Sjekk nettet og prøv igjen.</span>'}})();
 }

@@ -21,6 +21,9 @@ GPS krever https. Det har GitHub Pages.
 - `innhold.js`: tips, greenmål og lokale regler. Trygg å redigere.
 - `bane.json`: kart, terreng, trær, utslag og lengder.
 - `plan.html`, `plan.js`, `plan.css`: Shot Lab. Planlegger runden med 1000 simulerte slag per valg, ut fra spillerens hcp, køller og målte slag. Vær fra MET Norge.
+- `flagg.html`, `flagg.js`, `flagg.css`: greenkeeper-verktøyet. Flaggplassering med fall, slitasje, historikk, turneringer og flaggkart på A4. Arkivet ligger i nettleseren til greenkeeperen.
+- `flaggnett.js`: deler flaggene med spillerne. Meldingene er signert, og bare den som har greenkeeper-lenken, kan legge dem ut.
+- `greenkart.js`: tegner greenene med fall.
 - `hoyder.json`, `hoyde.js`: finere høyder på greenene, ett punkt per halvmeter. Snitt av Kartverkets laserskanninger fra 2016 og 2021 (hoydedata.no). Brukes av spillet og Shot Lab.
 - `plansim.js`: regnemotoren bak Shot Lab. Ingen skjerm eller nett, så den kan testes i node. Spredningen er stilt inn etter offentlige amatørtall.
 - `guide.html`, `app.js`, `stil.css`: baneguiden med GPS, score og innstillinger.
