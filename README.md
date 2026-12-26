@@ -23,6 +23,7 @@ GPS krever https. Det har GitHub Pages.
 - `plan.html`, `plan.js`, `plan.css`: Shot Lab. Planlegger runden med 1000 simulerte slag per valg, ut fra spillerens hcp, køller og målte slag. Vær fra MET Norge.
 - `tv.js`: storskjermen, åpnes med `index.html#storskjerm`. Følger spillerne på banen, og viser lister, klokke, sponsorer og QR-kode.
 - Dagens slag (`#dag`) og Ukens turnering (`#uke`) ligger i `golfspill.js`. Hull, flagg og vind regnes ut fra datoen eller uka i norsk tid, så alle får det samme uten server.
+- Egne turneringer (`#tur-<id>`) ligger i `golfspill.js`. Alle ser turneringene og stillingen. I en lukket turnering må man ha koden for å spille. Koden holder andre ute i appen, men er ikke en sikkerhetslås.
 - `flagg.html`, `flagg.js`, `flagg.css`: greenkeeper-verktøyet. Flaggplassering med fall, slitasje, historikk, turneringer og flaggkart på A4. Arkivet ligger i nettleseren til greenkeeperen.
 - `flaggnett.js`: deler flaggene med spillerne. Meldingene er signert, og bare den som har greenkeeper-lenken, kan legge dem ut.
 - `greenkart.js`: tegner greenene med fall.

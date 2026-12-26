@@ -17,6 +17,7 @@ const sider=[
   ()=>{const L=c.liveListe();return L.length?['På banen nå',L.sort((a,b)=>a.d-b.d||b.n-a.n).slice(0,8).map(p=>rad('',p.navn,p.K&&p.K[0]=='d'?'Dagens slag':(p.n?c.motTxt(p.d)+', ':'')+(p.n&&p.n==p.N?'i mål':'hull '+(p.h+1)),p.id==ser?'na':''))]:null},
   ()=>{const L=c.dagRader();return['Dagens slag',L.length?L.slice(0,8).map((x,i)=>rad(i+1,x.navn,c.cmTxt(x.v))):[el('p','','Ett forsøk hver. Hvem kommer nærmest flagget i dag?')]]},
   ()=>{const L=c.ukeRader();return['Ukens turnering',L.length?L.slice(0,8).map((x,i)=>rad(i+1,x.navn,c.motTxt(x.v[1]))):[el('p','','Nye flagg hver uke. Ingen har levert ennå.')]]},
+  ...[0,1,2].map(n=>()=>{const t=c.turneringer()[n];return t?[t.navn,t.rader.length?t.rader.slice(0,8).map((r,i)=>rad(i+1,r[0],r[1])):[el('p','','Turneringen er i gang. Hvem tar ledelsen?')]]:null}),
   ()=>{const m=c.maaned(),L=c.kmRader(m,0,'v',0);return L.length?['Klubbmesterskapet, '+c.mndTxt(m).split(' ')[0],L.slice(0,8).map((x,i)=>rad(i+1,x.navn,c.motTxt(x.v[1])))]:null},
   ()=>c.info()?['Beskjed',[el('p','stort',c.info())]]:null];
 let side=-1;function visSide(neste){if(neste||side<0)for(let n=0;n<sider.length;n++){side=(side+1)%sider.length;if(sider[side]())break}const s=sider[side]()||sider[1]();B.textContent='';B.append(el('h2','',s[0]),...s[1])}
