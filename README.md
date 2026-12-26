@@ -20,6 +20,8 @@ GPS krever https. Det har GitHub Pages.
 - `ikoner/logo.png`: klubbens logo. Den tilhører Hof Golfklubb.
 - `innhold.js`: tips, greenmål og lokale regler. Trygg å redigere.
 - `bane.json`: kart, terreng, trær, utslag og lengder.
+- `plan.html`, `plan.js`, `plan.css`: Shot Lab. Planlegger runden med 1000 simulerte slag per valg, ut fra spillerens hcp, køller og målte slag. Vær fra MET Norge.
+- `plansim.js`: regnemotoren bak Shot Lab. Ingen skjerm eller nett, så den kan testes i node. Spredningen er stilt inn etter offentlige amatørtall.
 - `guide.html`, `app.js`, `stil.css`: baneguiden med GPS, score og innstillinger.
 - `3d.html`: 3D-visningen.
 - `index.html`, `golfspill.js`, `golfspill.css`, `nett.js`, `bane3d.js`: golfspillet, som er forsiden.
