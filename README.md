@@ -38,6 +38,7 @@ GPS krever https. Det har GitHub Pages.
 - `trening.js`: treningsområdet i 3D (matter, skilt, flagg og baller). Plasseringen av matter, mål og klipt gress står i `bane.json` under `tr`. Midten av matterekka og de to øvingsgreenene er satt etter Google Maps. Kantene på rangen og avstandene til målene er anslått.
 - `vinter.js`, `vinterside.js`: regler og sider for Vintersesongen.
 - `tale.js`: talemeldinger i chatten. Lyden ligger på serveren i ett døgn.
+- `radio.js`, `radiolyd.js`: live stemme. Alle som spiller eller ser på, deler én kanal. En runde med venner har sin egen, som bare de hører. Lyden går gjennom serveren (`/lyd`) og lagres aldri.
 - `diplom.js`: tegner diplomet til den som vinner.
 - `live.js`: de andre spillerne ute på banen, med navn, score og ball. Bare til å se på.
 - `sw.js`: gjør at appen virker uten nett.
@@ -50,11 +51,13 @@ Hver telefon legger sin egen stilling på en åpen meldingstjeneste (MQTT) og le
 
 Den som melder seg inn i spillklubben, får en profil på telefonen sin (navn, hcp og en tilfeldig id, uten passord). Dette er ikke medlemskap i Hof Golfklubb. Navn, hcp, score og om du er på nett er synlig for alle som har spillet åpent. Medlemslista og topplistene ligger hos de samme tjenestene, og hver telefon husker dem og legger dem tilbake hvis de forsvinner. Det finnes ingen kontroll mot juks.
 
-Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går per måned, med samme vind for alle, og den beste runden teller.
+Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbmesterskap. Klubbmesterskapet går fra den første til den siste dagen i hver måned: 18 hull, samme vind for alle, ubegrenset antall runder, og den beste teller. Vinneren er den med færrest slag fra gul tee. Rød tee har egen liste. Direktelenke: `#km`.
 
 Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Admin kan slette meldinger, scorer og medlemmer, og hver spiller kan skjule andre.
 
 Egen server ligger i mappen `server` (Cloudflare Workers med en Durable Object). Den tar vare på medlemsliste, scorer og chat, låser hver profil til telefonen med en nøkkel, sender varsler og fører Vintersesongen. De to åpne MQTT-tjenestene er fortsatt med som reserve. Er serveren nede, virker alt unntatt Vintersesongen og varsler til lukket telefon.
+
+Direktelenke til påmelding: `#bli-med`.
 
 **Vintersesongen** (`vinter.js`, `vinterside.js`): Damegolf, Seniorgolf, Onsdagsgolf og Herregolf spilles i spillet på faste dager fra 4. januar til banen åpner. Datoer, poeng og regler står øverst i `vinter.js`. Den samme filen ligger i `server/src`, og de to må være like. Hvert hull sendes til serveren når det er spilt. Sluttpoengene fra sommeren 2026 står i `server/src/sommer.js`, brukt etter avtale med klubben.
 

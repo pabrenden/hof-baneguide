@@ -83,3 +83,16 @@ a.t{display:inline-block;padding:12px 0;color:var(--deep);font-weight:600}
 .diplom{display:block;width:100%;height:auto;margin-top:12px;box-shadow:0 2px 10px #0003}
 .tale{min-height:44px;padding:0 14px;border-radius:6px;background:var(--deep);color:#fff;font-weight:600;font-size:15px;margin:3px 0}.opptak{font-weight:700;font-size:20px;color:var(--red);font-variant-numeric:tabular-nums;margin-top:10px}
 .talebx{scroll-margin-bottom:70px}
+
+/* Påmelding og live stemme */
+#ark .meldpaa{background:var(--deep);color:#fff;padding:14px 12px;font-size:20px}.meldpaa small{color:#e4efe2}
+#radio{position:fixed;z-index:7;right:8px;top:calc(68px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}#radio button{pointer-events:auto}
+.rknapp{width:64px;height:64px;border-radius:50%;background:#fffffff0;color:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px #0005;touch-action:none!important;-webkit-touch-callout:none;order:1}.rknapp small{font-size:12px;font-weight:700;line-height:1;margin-top:1px}.rknapp svg{pointer-events:none}
+.sender .rknapp,#livek.sender{background:var(--red);color:#fff}.sender .rknapp{transform:scale(1.12)}.hoerer .rknapp{box-shadow:0 0 0 4px var(--yel)}.av .rknapp{color:#6a776e;background:#ffffffb0}
+.rchip{order:2;background:var(--deep);color:#fff;border-radius:6px;padding:7px 11px;font-weight:600;font-size:15px;max-width:min(250px,64vw);text-align:right}.sender .rchip{background:var(--red)}
+.rpanel{order:3;pointer-events:auto;background:#fff;border-radius:10px;padding:12px 14px;width:min(290px,calc(100vw - 16px));box-shadow:0 6px 24px #0006;font-size:16px}.rpanel b{font-size:18px}.rpanel p{margin:4px 0 8px;font-size:15px}.rpanel button{display:block;width:100%;min-height:44px;border-radius:6px;background:#ebf2ea;font-weight:600;margin-top:6px}
+#livek{touch-action:none;-webkit-touch-callout:none;min-height:60px}
+#radio.tv{right:calc(clamp(260px,27vw,620px) + 2vw);top:3vh}#radio.tv .rknapp{width:76px;height:76px}#radio.gjest .rknapp{display:none}
+@media(orientation:portrait){#radio.tv{right:10px;top:calc(10px + env(safe-area-inset-top))}}
+#ark ul{margin:0;padding-left:20px}#ark ul li{margin:6px 0}
+body:has(#ark:not(:empty)) #radio.spill{top:calc(22px + env(safe-area-inset-top));right:max(26px,calc(50vw - 214px))}body:has(#ark:not(:empty)) #radio.spill .rknapp{width:54px;height:54px}

@@ -10,7 +10,7 @@ const FORMER={
   uke:{n:'Ukens turnering',u:'9 hull med nye flagg hver uke',egen:true},
   dag:{n:'Dagens slag',u:'Ett forsøk. Nærmest flagget vinner',egen:true},
   tr:{n:'Trening',u:'Driving range, chipping og putting',egen:true},
-  km:{n:'Klubbmesterskap',u:'18 hull. Beste runde denne måneden teller på lista'}};
+  km:{n:'Klubbmesterskap',u:'18 hull. Beste runde denne måneden teller på lista',egen:true}};
 // Course rating og slope fra klubben, par 66. Samme tall som i baneguiden.
 const CR={h:[[65.0,122],[64.3,120]],d:[[69.7,125],[68.5,122]]};
 const lesHcp=t=>{t=String(t??'').trim().replace(',','.');if(!t)return null;const v=/^\+\d/.test(t)?-parseFloat(t.slice(1)):/^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;return v>=-10&&v<=54?Math.round(v*10)/10:undefined};

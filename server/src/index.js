@@ -4,7 +4,7 @@ import SOMMER from './sommer.js';
 import { b64, fra64, krypter, ES, enk } from './push.js';
 
 /* Hof server. Alt ligger i ett objekt med egen database, så rekkefølgen alltid er riktig.
-   Meldinger: /mqtt. Spillere: /inn /kode /hent. Vintersesongen: /sesong /start /hull /krav. Admin: /admin. Varsler: /nokkel /abonner /av /hendelse. */
+   Meldinger: /mqtt. Spillere: /inn /kode /hent. Live stemme: /lyd. Vintersesongen: /sesong /med /start /hull /krav. Admin: /admin. Varsler: /nokkel /abonner /av /hendelse. */
 const V = globalThis.HofVinter, dek = new TextDecoder();
 const ADMIN = { kty: 'EC', crv: 'P-256', x: 'JpJ9eomfmkb6tiuC6ZFgH-SuaLPvwPcT8-aWxcCFSkA', y: 'a9hXpObbvFVBon746GzOhYgGcqyvxC53kwYA-P6XTRs' };
 const VERT = /^(fcm\.googleapis\.com|.+\.push\.apple\.com|.+\.push\.services\.mozilla\.com|.+\.notify\.windows\.com)$/;
@@ -28,7 +28,8 @@ export class Lager extends DurableObject {
     for (const q of ['ab(endpoint TEXT PRIMARY KEY, pid TEXT, p256dh TEXT, auth TEXT, blokk TEXT, t INTEGER)', 'brems(k TEXT PRIMARY KEY, t INTEGER)',
       'ret(emne TEXT PRIMARY KEY, d BLOB, ut INTEGER)', 'spiller(pid TEXT PRIMARY KEY, navn TEXT, kode TEXT, t INTEGER, sommer INTEGER)', 'nokkel(h TEXT PRIMARY KEY, pid TEXT, t INTEGER)',
       'runde(serie TEXT, dato TEXT, pid TEXT, start INTEGER, hc INTEGER, s TEXT, ferdig INTEGER, slag INTEGER, d INTEGER, v INTEGER, PRIMARY KEY(serie, dato, pid))',
-      'krav(pid TEXT PRIMARY KEY, n INTEGER, t INTEGER)', 'kopi(dag TEXT PRIMARY KEY, j TEXT)', 'tale(id TEXT PRIMARY KEY, pid TEXT, t INTEGER, d BLOB)']) this.sql.exec('CREATE TABLE IF NOT EXISTS ' + q);
+      'krav(pid TEXT PRIMARY KEY, n INTEGER, t INTEGER)', 'med(pid TEXT PRIMARY KEY, t INTEGER, navn TEXT)', 'kopi(dag TEXT PRIMARY KEY, j TEXT)', 'tale(id TEXT PRIMARY KEY, pid TEXT, t INTEGER, d BLOB)']) this.sql.exec('CREATE TABLE IF NOT EXISTS ' + q);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('.', ','));
     ctx.blockConcurrencyWhile(async () => {
       this.lobby = 'hofgolf2/' + (await sha('emne:' + (env.LOBBY || 'lobby-1'))).slice(0, 20) + '/';
       for (const r of this.sql.exec('SELECT * FROM ret')) this.igjen.set(r.emne, { d: new Uint8Array(r.d), ut: r.ut });
@@ -46,11 +47,16 @@ export class Lager extends DurableObject {
   async fetch(q) {
     if (q.headers.get('Upgrade') != 'websocket') return new Response('', { status: 426 });
     const ip = q.headers.get('cf-connecting-ip') || '-', W = this.ctx.getWebSockets(); if (W.length > 2000 || this.ctx.getWebSockets(ip).length > 60) return new Response('fullt', { status: 503 });
-    const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b, [ip]); b.serializeAttachment({ p: '', i: '' });
+    const u = new URL(q.url), [a, b] = Object.values(new WebSocketPair());
+    if (u.pathname == '/lyd') {
+      const rom = u.searchParams.get('rom') || ''; if (!/^(klubb|[A-Z0-9]{4})$/.test(rom)) return new Response('', { status: 400 }); if (this.forMange(ip, 400, 'lyd')) return new Response('', { status: 429 });
+      this.ctx.acceptWebSocket(b, [ip, 'lyd:' + rom]); b.serializeAttachment({ l: rom, i: '', t: Date.now() }); return new Response(null, { status: 101, webSocket: a });
+    }
+    this.ctx.acceptWebSocket(b, [ip]); b.serializeAttachment({ p: '', i: '' });
     return new Response(null, { status: 101, webSocket: a, headers: { 'Sec-WebSocket-Protocol': 'mqtt' } });
   }
   async webSocketMessage(w, m) {
-    if (typeof m == 'string') return; const b = new Uint8Array(m), na = Date.now(); let T = this.tempo.get(w); if (!T || na - T.t > 1e4) this.tempo.set(w, T = { t: na, n: 0 }); if (++T.n > 250) { w.close(1008); return }
+    const A = w.deserializeAttachment(); if (A && A.l) return this.lyd(w, A, m); if (typeof m == 'string') return; const b = new Uint8Array(m), na = Date.now(); let T = this.tempo.get(w); if (!T || na - T.t > 1e4) this.tempo.set(w, T = { t: na, n: 0 }); if (++T.n > 250) { w.close(1008); return }
     try {
       for (let i = 0; i < b.length;) {
         const t = b[i] >> 4, q = b[i] >> 1 & 3, [n, p] = varint(b, i + 1), d = b.subarray(p, p + n); if (d.length < n || n > 7000) { w.close(1002); return } i = p + n;
@@ -58,8 +64,27 @@ export class Lager extends DurableObject {
       }
     } catch (e) { console.error(e); try { w.close(1011) } catch { } }
   }
-  webSocketClose(w) { try { w.close() } catch { } }
-  webSocketError() { }
+  webSocketClose(w) { const a = w.deserializeAttachment(); try { w.close() } catch { } if (a && a.l && a.k) this.lydListe(a.l, w) }
+  webSocketError(w) { const a = w.deserializeAttachment(); if (a && a.l && a.k) this.lydListe(a.l, w) }
+
+  /* ---------- live stemme ----------
+     Et rom er enten «klubb», for alle som spiller eller ser på, eller koden til en runde, for dem som spiller sammen.
+     Første melding er nøkkelen. Etter det sendes små lydpakker rett videre til de andre i rommet, og ingenting lagres. */
+  async lyd(w, a, m) {
+    if (typeof m == 'string') {
+      if (m == '?') { w.send(this.lydFolk(a.l)); return } if (m.length > 300) return; let v; try { v = JSON.parse(m) } catch { return } const i = v && v.nokkel ? await this.hvem(v.nokkel) : '';
+      if (!i && a.l != 'klubb') { w.close(4001); return } a.i = i; a.k = 1; w.serializeAttachment(a); this.lydListe(a.l); return;
+    }
+    if (!a.i || m.byteLength < 12 || m.byteLength > 1400) return; const na = Date.now(); let T = this.tempo.get(w); if (!T || na - T.t > 1e4) this.tempo.set(w, T = { t: na, n: 0 }); if (++T.n > 110) return;
+    const p = enk.encode(a.i), o = new Uint8Array(1 + p.length + m.byteLength); o[0] = p.length; o.set(p, 1); o.set(new Uint8Array(m), 1 + p.length);
+    for (const x of this.ctx.getWebSockets('lyd:' + a.l)) if (x != w) try { if (x.deserializeAttachment().i != a.i) x.send(o) } catch { }
+  }
+  // Den som ikke har gitt lyd fra seg på en stund, har mistet nettet og tas ut
+  lydFolk(rom, uten) {
+    const na = Date.now(), M = new Map(); let n = 0; for (const x of this.ctx.getWebSockets('lyd:' + rom)) { if (x == uten) continue; const a = x.deserializeAttachment(), s = this.ctx.getWebSocketAutoResponseTimestamp(x); if (na - Math.max(a.t, s ? +s : 0) > 9e4) { try { x.close(4002) } catch { } continue } if (a.i) M.set(a.i, 1); else n++ }
+    return JSON.stringify({ n: n + M.size, m: [...M.keys()].slice(0, 60).map(i => [i, (this.en('SELECT navn FROM spiller WHERE pid=?', i) || {}).navn || 'En spiller']) });
+  }
+  lydListe(rom, uten) { const t = this.lydFolk(rom, uten); for (const x of this.ctx.getWebSockets('lyd:' + rom)) if (x != uten) try { x.send(t) } catch { } }
   async koblet(w, d) {
     let p = streng(d, 0)[1] + 1; const f = d[p]; p += 3; let n; [n, p] = varint(d, p); p += n; [, p] = streng(d, p); let i = '', k = '';
     if (f & 0x80) [i, p] = streng(d, p); if (f & 0x40) [k, p] = streng(d, p);
@@ -88,21 +113,24 @@ export class Lager extends DurableObject {
 
   /* ---------- spillere ---------- */
   async hvem(k) { if (typeof k != 'string' || k.length != 43) return ''; const r = this.en('SELECT pid FROM nokkel WHERE h=?', await sha('n:' + k)); return r ? r.pid : '' }
-  async nyNokkel(pid) { const k = b64(crypto.getRandomValues(new Uint8Array(32))); this.sql.exec('INSERT INTO nokkel VALUES(?,?,?)', await sha('n:' + k), pid, Date.now()); this.sql.exec('DELETE FROM nokkel WHERE pid=? AND h NOT IN (SELECT h FROM nokkel WHERE pid=? ORDER BY t DESC LIMIT 6)', pid, pid); return k }
+  async nyNokkel(pid, egen) { const k = egen || b64(crypto.getRandomValues(new Uint8Array(32))); this.sql.exec('INSERT INTO nokkel VALUES(?,?,?)', await sha('n:' + k), pid, Date.now()); this.sql.exec('DELETE FROM nokkel WHERE pid=? AND h NOT IN (SELECT h FROM nokkel WHERE pid=? ORDER BY t DESC LIMIT 6)', pid, pid); return k }
   async nyKode(pid) { const k = tegn(8); this.sql.exec('UPDATE spiller SET kode=? WHERE pid=?', await sha('k:' + k), pid); return k.slice(0, 4) + '-' + k.slice(4) }
 
   /* ---------- vintersesongen ---------- */
   navn() { return Object.fromEntries(this.alle('SELECT pid, navn, sommer FROM spiller').map(s => [s.pid, s])) }
   sesong() {
     const na = this.naa(), idag = V.dato(na), N = this.navn(), R = this.alle('SELECT serie,dato,pid,slag,d,v,ferdig t FROM runde WHERE ferdig>0'), ute = this.alle('SELECT serie,pid,s FROM runde WHERE ferdig IS NULL AND dato=?', idag);
-    const tatt = new Map(Object.values(N).filter(s => s.sommer !== null).map(s => [s.sommer, s.pid])), nv = i => i[0] == '#' ? SOMMER[+i.slice(1)].navn : !N[i] ? 'En spiller' : N[i].sommer !== null && SOMMER[N[i].sommer] ? SOMMER[N[i].sommer].navn : N[i].navn, ut = { t: na, dag: idag, serier: {} };
+    const tatt = new Map(Object.values(N).filter(s => s.sommer !== null).map(s => [s.sommer, s.pid])), MN = Object.fromEntries(this.alle('SELECT pid, navn FROM med WHERE navn IS NOT NULL').map(m => [m.pid, m.navn])), nv = i => i[0] == '#' ? SOMMER[+i.slice(1)].navn : !N[i] ? 'En spiller' : N[i].sommer !== null && SOMMER[N[i].sommer] ? SOMMER[N[i].sommer].navn : MN[i] || N[i].navn, ut = { t: na, dag: idag, serier: {} };
     for (const k in V.SERIER) {
       const som = {}; SOMMER.forEach((s, n) => { if (s[k]) som[tatt.get(n) || '#' + n] = s[k] });
       const alle = R.filter(r => r.serie == k), T = V.tabell(k, alle, som, idag), rad = p => ({ i: p.pid, navn: nv(p.pid), n: p.n, so: p.sommer, vi: p.vinter, su: p.sum, si: p.siste }), dager = [...new Set(alle.map(r => r.dato))].sort().slice(-3);
       ut.serier[k] = { vinter: T.vinter.slice(0, 120).map(rad), sammen: T.sammen.slice(0, 120).map(rad), runder: Object.fromEntries(dager.map(d => [d, V.plasser(k, alle.filter(r => r.dato == d)).slice(0, 80).map(r => ({ i: r.pid, navn: nv(r.pid), v: r.v, d: r.d, slag: r.slag }))])), ute: ute.filter(r => r.serie == k).map(r => ({ i: r.pid, navn: nv(r.pid), n: Object.keys(JSON.parse(r.s)).length })) };
     }
+    const M = this.medlemmer(); ut.med = { n: M.length, navn: M.slice(0, 60).map(nv) };
     ut.navn = SOMMER.map((s, n) => ({ n, navn: s.navn, o: s.o || 0, h: s.h || 0, s: s.s || 0, tatt: tatt.has(n) ? 1 : 0 })); return ut;
   }
+  // Påmeldte, nyeste først. Den som har spilt eller fått navnet sitt godkjent, er også med
+  medlemmer() { return this.alle('SELECT pid, MAX(t) t FROM (SELECT pid, t FROM med UNION ALL SELECT pid, start t FROM runde UNION ALL SELECT pid, t FROM krav UNION ALL SELECT pid, 0 t FROM spiller WHERE sommer IS NOT NULL) GROUP BY pid ORDER BY t DESC').map(r => r.pid) }
   hc(pid, best) { const L = this.alle('SELECT d FROM runde WHERE pid=? AND ferdig>0 ORDER BY dato DESC, ferdig DESC LIMIT 3', pid).map(r => r.d).reverse(); return V.hcp(L, Number.isInteger(best) && best > -20 && best < 60 ? best : NaN) }
   start(pid, v) {
     const na = this.naa(), dag = V.dato(na), r = V.rundeFor(v.serie, dag); let g = this.en('SELECT * FROM runde WHERE serie=? AND dato IN (?,?) AND pid=? ORDER BY dato DESC LIMIT 1', String(v.serie), dag, V.dato(na - FERDIG * 36e5), pid);
@@ -121,8 +149,8 @@ export class Lager extends DurableObject {
     }
     const ut = { ok: true, s, ferdig: !!g.ferdig, v: g.v ?? null }; if (g.ferdig) ut.plass = 1 + V.plasser(g.serie, this.alle('SELECT pid,d,v,ferdig t FROM runde WHERE serie=? AND dato=? AND ferdig>0', g.serie, g.dato)).findIndex(r => r.pid == pid); return ut;
   }
-  meg(pid) { const s = this.en('SELECT * FROM spiller WHERE pid=?', pid), k = this.en('SELECT n FROM krav WHERE pid=?', pid), dag = V.dato(this.naa() - FERDIG * 36e5); return { ok: true, sommer: s.sommer, krav: k ? k.n : null, harKode: !!s.kode, idag: this.alle('SELECT serie,dato,hc,s,ferdig,v FROM runde WHERE pid=? AND dato>=?', pid, dag).map(r => ({ ...r, s: JSON.parse(r.s), ferdig: !!r.ferdig })) } }
-  innhold() { return { t: Date.now(), spillere: this.alle('SELECT pid,navn,t,sommer FROM spiller'), runder: this.alle('SELECT * FROM runde'), krav: this.alle('SELECT * FROM krav') } }
+  meg(pid) { const s = this.en('SELECT * FROM spiller WHERE pid=?', pid), k = this.en('SELECT n FROM krav WHERE pid=?', pid), dag = V.dato(this.naa() - FERDIG * 36e5); return { ok: true, sommer: s.sommer, krav: k ? k.n : null, med: this.medlemmer().includes(pid), harKode: !!s.kode, idag: this.alle('SELECT serie,dato,hc,s,ferdig,v FROM runde WHERE pid=? AND dato>=?', pid, dag).map(r => ({ ...r, s: JSON.parse(r.s), ferdig: !!r.ferdig })) } }
+  innhold() { return { t: Date.now(), spillere: this.alle('SELECT pid,navn,t,sommer FROM spiller'), runder: this.alle('SELECT * FROM runde'), krav: this.alle('SELECT * FROM krav'), med: this.alle('SELECT * FROM med') } }
 
   /* ---------- talemeldinger: de første 43 tegnene er nøkkelen, resten er lyden ---------- */
   async taleInn(b, ip) {
@@ -166,7 +194,7 @@ export class Lager extends DurableObject {
     try {
       if (t == 4 && !this.en('SELECT 1 x FROM kopi WHERE dag=?', dag)) { this.sql.exec('INSERT OR REPLACE INTO kopi VALUES(?,?)', dag, JSON.stringify(this.innhold())); this.sql.exec('DELETE FROM kopi WHERE dag NOT IN (SELECT dag FROM kopi ORDER BY dag DESC LIMIT 14)'); this.sql.exec('DELETE FROM brems WHERE t<?', na - 2 * 864e5); this.sql.exec('DELETE FROM tale WHERE t<?', Date.now() - 864e5); for (const [k, v] of this.igjen) if (v.ut && v.ut < Date.now()) this.glem(k) }
       const k = V.serieI(dag); if (t == 17 && k && this.brems('minn:' + dag, 864e5)) {
-        const med = this.alle('SELECT * FROM ab WHERE pid IN (SELECT pid FROM runde WHERE serie=? UNION SELECT pid FROM spiller WHERE sommer IS NOT NULL) AND pid NOT IN (SELECT pid FROM runde WHERE serie=? AND dato=?) ORDER BY t DESC LIMIT 45', k, k, dag).filter(r => { const p = this.en('SELECT sommer FROM spiller WHERE pid=?', r.pid); return this.en('SELECT 1 x FROM runde WHERE serie=? AND pid=? LIMIT 1', k, r.pid) || p && p.sommer !== null && SOMMER[p.sommer][k] }), n = this.en('SELECT COUNT(*) n FROM runde WHERE serie=? AND dato=? AND ferdig>0', k, dag).n;
+        const med = this.alle('SELECT * FROM ab WHERE pid IN (SELECT pid FROM runde WHERE serie=? UNION SELECT pid FROM spiller WHERE sommer IS NOT NULL UNION SELECT pid FROM med) AND pid NOT IN (SELECT pid FROM runde WHERE serie=? AND dato=?) ORDER BY t DESC LIMIT 45', k, k, dag).filter(r => { const p = this.en('SELECT sommer FROM spiller WHERE pid=?', r.pid); return this.en('SELECT 1 x FROM runde WHERE serie=? AND pid=? LIMIT 1', k, r.pid) || p && p.sommer !== null && SOMMER[p.sommer][k] || k == 'o' && !this.en('SELECT 1 x FROM runde WHERE pid=? LIMIT 1', r.pid) }), n = this.en('SELECT COUNT(*) n FROM runde WHERE serie=? AND dato=? AND ferdig>0', k, dag).n;
         await this.sendAlle(med, { t: V.SERIER[k].n + ' i kveld', b: n ? n + (n > 1 ? ' har' : ' har') + ' levert. Du kan spille til midnatt.' : 'Du kan spille til midnatt.', sti: '#vinter' }, 14400, 'runde');
       }
     } catch (e) { console.error(e) }
@@ -177,23 +205,25 @@ export class Lager extends DurableObject {
     if (sti == '/sesong') { const na = Date.now(); if (!this.ses || na - this.ses.t > 4000) this.ses = this.sesong(); return this.ses }
     if (this.forMange(ip, 900)) return feil('for mange', 429);
     if (sti == '/inn') {
-      if (!pidOk(v.id)) return feil('spiller'); if (this.en('SELECT 1 x FROM nokkel WHERE pid=? LIMIT 1', v.id)) return feil('opptatt', 409); if (this.forMange(ip, 40, 'inn') || this.en('SELECT COUNT(*) n FROM spiller').n > 5000) return feil('for mange', 429);
-      this.sql.exec('INSERT OR IGNORE INTO spiller VALUES(?,?,NULL,?,NULL)', v.id, navnOk(v.navn), Date.now()); return { ok: true, nokkel: await this.nyNokkel(v.id) };
+      // Telefonen lager nøkkelen selv. Kommer svaret aldri fram, kan den spørre igjen med samme nøkkel uten å bli stengt ute
+      const egen = typeof v.n == 'string' && /^[\w-]{43}$/.test(v.n) ? v.n : ''; if (!pidOk(v.id)) return feil('spiller'); if (egen) { const h = await this.hvem(egen); if (h) return h == v.id ? { ok: true, nokkel: egen } : feil('nokkel') } if (this.en('SELECT 1 x FROM nokkel WHERE pid=? LIMIT 1', v.id)) return feil('opptatt', 409); if (this.forMange(ip, 40, 'inn') || this.en('SELECT COUNT(*) n FROM spiller').n > 5000) return feil('for mange', 429);
+      this.sql.exec('INSERT OR IGNORE INTO spiller VALUES(?,?,NULL,?,NULL)', v.id, navnOk(v.navn), Date.now()); return { ok: true, nokkel: await this.nyNokkel(v.id, egen) };
     }
     if (sti == '/hent') {
       if (this.forMange(ip, 15, 'hent')) return feil('for mange', 429); const s = this.en('SELECT pid,navn FROM spiller WHERE kode=?', await sha('k:' + String(v.kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '')));
       return s ? { ok: true, id: s.pid, navn: s.navn, nokkel: await this.nyNokkel(s.pid) } : feil('kode', 404);
     }
     if (sti == '/admin') { if (this.forMange(ip, 300, 'adm')) return feil('for mange', 429); const r = await this.admin(v); this.ses = null; return r }
-    if (['/navn', '/kode', '/meg', '/start', '/hull', '/krav', '/slett'].includes(sti)) {
+    if (['/navn', '/kode', '/meg', '/start', '/hull', '/krav', '/med', '/slett'].includes(sti)) {
       const pid = await this.hvem(v.nokkel); if (!pid) return feil('nokkel', 401);
       if (sti == '/navn') { this.sql.exec('UPDATE spiller SET navn=? WHERE pid=?', navnOk(v.navn), pid); this.ses = null; return { ok: true } }
       if (sti == '/kode') return { ok: true, kode_: await this.nyKode(pid) };
       if (sti == '/meg') return this.meg(pid);
       if (sti == '/start') { const r = this.start(pid, v); this.ses = null; return r } if (sti == '/hull') { const r = this.hull(pid, v); this.ses = null; return r }
-      if (sti == '/krav') { if (v.n === null) { this.sql.exec('DELETE FROM krav WHERE pid=?', pid); return { ok: true } } if (!Number.isInteger(v.n) || !SOMMER[v.n]) return feil('navn'); if (this.en('SELECT 1 x FROM spiller WHERE sommer=?', v.n)) return feil('tatt', 409); this.sql.exec('INSERT OR REPLACE INTO krav VALUES(?,?,?)', pid, v.n, Date.now()); return { ok: true } }
+      if (sti == '/med') { this.sql.exec('INSERT OR IGNORE INTO med(pid,t) VALUES(?,?)', pid, Date.now()); if (v.navn !== undefined) { const n = String(v.navn).replace(/[^\p{L}\p{M} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 28); if (n.length < 2) return feil('navn'); const i = SOMMER.findIndex(s => V.navn(s.navn) == V.navn(n)); if (i >= 0 && !this.en('SELECT 1 x FROM spiller WHERE pid=? AND sommer=?', pid, i)) return { ...feil('sommer', 409), n: i }; this.sql.exec('UPDATE med SET navn=? WHERE pid=?', n, pid) } this.ses = null; return { ok: true } }
+      if (sti == '/krav') { if (v.n === null) { this.sql.exec('DELETE FROM krav WHERE pid=?', pid); return { ok: true } } if (!Number.isInteger(v.n) || !SOMMER[v.n]) return feil('navn'); if (this.en('SELECT 1 x FROM spiller WHERE sommer=?', v.n)) return feil('tatt', 409); this.sql.exec('INSERT OR REPLACE INTO krav VALUES(?,?,?)', pid, v.n, Date.now()); this.sql.exec('INSERT OR IGNORE INTO med(pid,t) VALUES(?,?)', pid, Date.now()); this.ses = null; return { ok: true } }
       // Profilen slettes. Rundene slettes også, så ingenting om spilleren blir liggende
-      for (const t of ['spiller', 'nokkel', 'krav', 'runde', 'ab', 'tale']) this.sql.exec(`DELETE FROM ${t} WHERE pid=?`, pid); this.ses = null; return { ok: true };
+      for (const t of ['spiller', 'nokkel', 'krav', 'runde', 'ab', 'tale', 'med']) this.sql.exec(`DELETE FROM ${t} WHERE pid=?`, pid); this.ses = null; return { ok: true };
     }
     if (sti == '/abonner') {
       const s = v.sub || {}, k = s.keys || {}; let u; try { u = new URL(s.endpoint) } catch { return feil('adresse') }
@@ -222,7 +252,7 @@ export default {
     const u = new URL(q.url), h = { 'Access-Control-Allow-Origin': env.SIDE, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400', Vary: 'Origin', 'Cache-Control': 'no-store' }, svar = (d, s = 200) => Response.json(d, { status: s, headers: h }), L = env.LAGER.get(env.LAGER.idFromName('hof'));
     if (q.method == 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (u.pathname == '/') return new Response('Serveren til Hof golfspill er i drift.', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    if (u.pathname == '/mqtt') return q.headers.get('Origin') == env.SIDE ? L.fetch(q) : new Response('', { status: 403 });
+    if (u.pathname == '/mqtt' || u.pathname == '/lyd') return q.headers.get('Origin') == env.SIDE ? L.fetch(q) : new Response('', { status: 403 });
     if (u.pathname.startsWith('/tale/')) { const id = u.pathname.slice(6), d = q.method == 'GET' && /^[a-z0-9]{20}$/.test(id) ? await L.taleUt(id) : null; return d ? new Response(d, { headers: { ...h, 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, max-age=86400' } }) : svar({ feil: 'finnes ikke' }, 404) }
     if (u.pathname == '/tale') {
       if (q.method != 'POST' || q.headers.get('Origin') != env.SIDE) return svar({ feil: 'ikke tillatt' }, 403); if (+q.headers.get('content-length') > 260000) return svar({ feil: 'for stort' }, 413);
