@@ -71,3 +71,9 @@ a.t{display:inline-block;padding:12px 0;color:var(--deep);font-weight:600}
 /* Turneringer */
 .turk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#ebf2ea;border-radius:6px;padding:10px 12px;margin-top:8px;align-items:center}.turk b{font-size:18px;overflow-wrap:anywhere}.turk small{grid-column:1/-1;font-size:14px;color:#46554b}.merke{font-size:14px;font-weight:600;padding:2px 8px;border-radius:4px;background:#cfeccb}.merke.luk{background:var(--ink);color:#fff}
 .dato{font-size:14px;font-weight:600}#ark .dato input{margin-top:4px;padding:0 8px;font-size:16px}
+
+/* Vintersesongen */
+.fire{grid-template-columns:repeat(4,1fr)!important}.graa td{color:#6a776e}.hoy{max-height:min(46vh,420px)}
+.kortto{align-items:stretch}.kortb{background:#ebf2ea;border-radius:6px;padding:11px 12px}.kortb b{display:block;font-size:19px;margin-bottom:3px}.kortb span{font-size:15px;line-height:1.35;display:block}
+#ark ol{margin:0;padding-left:22px}#ark ol li{margin:5px 0}
+.vt td:nth-child(2),.vt th:nth-child(2){text-align:left!important}.spiller button.graak{background:#ebf2ea}

@@ -36,6 +36,7 @@ GPS krever https. Det har GitHub Pages.
 - `golfspill.html`: sender gamle lenker videre til forsiden.
 - `pynt.js`: sponsorskilt og Jens i traktoren. Bare til å se på, påvirker ikke ballen eller scoren. Hvilken sponsor som står på hvilket hull, endres øverst i filen. Bildene ligger i `sponsorer/`.
 - `trening.js`: treningsområdet i 3D (matter, skilt, flagg og baller). Plasseringen av matter, mål og klipt gress står i `bane.json` under `tr`. Midten av matterekka og de to øvingsgreenene er satt etter Google Maps. Kantene på rangen og avstandene til målene er anslått.
+- `vinter.js`, `vinterside.js`: regler og sider for Vintersesongen.
 - `live.js`: de andre spillerne ute på banen, med navn, score og ball. Bare til å se på.
 - `sw.js`: gjør at appen virker uten nett.
 
@@ -51,7 +52,9 @@ Spillformer: slagspill, stableford, matchspill, best ball, én kølle og klubbme
 
 Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett døgn. Admin kan slette meldinger, scorer og medlemmer, og hver spiller kan skjule andre.
 
-Varsler til en lukket telefon sendes av tjenesten i mappen `varsel` (Cloudflare Workers, gratis). Er den ikke lagt ut, virker varsler bare så lenge spillet er åpent.
+Egen server ligger i mappen `server` (Cloudflare Workers med en Durable Object). Den tar vare på medlemsliste, scorer og chat, låser hver profil til telefonen med en nøkkel, sender varsler og fører Vintersesongen. De to åpne MQTT-tjenestene er fortsatt med som reserve. Er serveren nede, virker alt unntatt Vintersesongen og varsler til lukket telefon.
+
+**Vintersesongen** (`vinter.js`, `vinterside.js`): Damegolf, Seniorgolf, Onsdagsgolf og Herregolf spilles i spillet på faste dager fra 4. januar til banen åpner. Datoer, poeng og regler står øverst i `vinter.js`. Den samme filen ligger i `server/src`, og de to må være like. Hvert hull sendes til serveren når det er spilt. Sluttpoengene fra sommeren 2026 står i `server/src/sommer.js`, brukt etter avtale med klubben.
 
 Tjenestene er laget for testing og hobbybruk og har ingen garanti. Blir spillet mye brukt, bør du sette opp din egen MQTT-tjeneste og sette `window.HOF_TJENESTER=['wss://din.server/mqtt']` før `nett.js` lastes.
 
