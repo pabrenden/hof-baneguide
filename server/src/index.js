@@ -28,7 +28,7 @@ export class Lager extends DurableObject {
     for (const q of ['ab(endpoint TEXT PRIMARY KEY, pid TEXT, p256dh TEXT, auth TEXT, blokk TEXT, t INTEGER)', 'brems(k TEXT PRIMARY KEY, t INTEGER)',
       'ret(emne TEXT PRIMARY KEY, d BLOB, ut INTEGER)', 'spiller(pid TEXT PRIMARY KEY, navn TEXT, kode TEXT, t INTEGER, sommer INTEGER)', 'nokkel(h TEXT PRIMARY KEY, pid TEXT, t INTEGER)',
       'runde(serie TEXT, dato TEXT, pid TEXT, start INTEGER, hc INTEGER, s TEXT, ferdig INTEGER, slag INTEGER, d INTEGER, v INTEGER, PRIMARY KEY(serie, dato, pid))',
-      'krav(pid TEXT PRIMARY KEY, n INTEGER, t INTEGER)', 'kopi(dag TEXT PRIMARY KEY, j TEXT)']) this.sql.exec('CREATE TABLE IF NOT EXISTS ' + q);
+      'krav(pid TEXT PRIMARY KEY, n INTEGER, t INTEGER)', 'kopi(dag TEXT PRIMARY KEY, j TEXT)', 'tale(id TEXT PRIMARY KEY, pid TEXT, t INTEGER, d BLOB)']) this.sql.exec('CREATE TABLE IF NOT EXISTS ' + q);
     ctx.blockConcurrencyWhile(async () => {
       this.lobby = 'hofgolf2/' + (await sha('emne:' + (env.LOBBY || 'lobby-1'))).slice(0, 20) + '/';
       for (const r of this.sql.exec('SELECT * FROM ret')) this.igjen.set(r.emne, { d: new Uint8Array(r.d), ut: r.ut });
@@ -124,6 +124,15 @@ export class Lager extends DurableObject {
   meg(pid) { const s = this.en('SELECT * FROM spiller WHERE pid=?', pid), k = this.en('SELECT n FROM krav WHERE pid=?', pid), dag = V.dato(this.naa() - FERDIG * 36e5); return { ok: true, sommer: s.sommer, krav: k ? k.n : null, harKode: !!s.kode, idag: this.alle('SELECT serie,dato,hc,s,ferdig,v FROM runde WHERE pid=? AND dato>=?', pid, dag).map(r => ({ ...r, s: JSON.parse(r.s), ferdig: !!r.ferdig })) } }
   innhold() { return { t: Date.now(), spillere: this.alle('SELECT pid,navn,t,sommer FROM spiller'), runder: this.alle('SELECT * FROM runde'), krav: this.alle('SELECT * FROM krav') } }
 
+  /* ---------- talemeldinger: de første 43 tegnene er nøkkelen, resten er lyden ---------- */
+  async taleInn(b, ip) {
+    const pid = await this.hvem(dek.decode(b.slice(0, 43))), d = new Uint8Array(b.slice(43)), na = Date.now(); if (!pid) return feil('nokkel', 401);
+    if (d.length < 1000 || d.length > 250000 || d[0] != 72 || d[1] != 84 || d[2] != 49) return feil('lyd'); this.sql.exec('DELETE FROM tale WHERE t<?', na - 864e5);
+    if (this.forMange(ip, 120, 'tale') || this.en('SELECT COUNT(*) n FROM tale WHERE pid=?', pid).n >= 40 || this.en('SELECT COUNT(*) n FROM tale').n >= 2000) return feil('for mange', 429);
+    const id = tegn(20).toLowerCase(); this.sql.exec('INSERT INTO tale VALUES(?,?,?,?)', id, pid, na, d); return { ok: true, id };
+  }
+  taleUt(id) { const r = this.en('SELECT d FROM tale WHERE id=? AND t>?', id, Date.now() - 864e5 - 36e5); return r ? r.d : null }
+
   /* ---------- admin: signert med nøkkelen i admin-lenken ---------- */
   async admin(v) {
     let d; try { if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await crypto.subtle.importKey('jwk', this.env.ADMIN_X ? { ...ADMIN, x: this.env.ADMIN_X, y: this.env.ADMIN_Y } : ADMIN, ES, false, ['verify']), fra64(v.s), enk.encode(v.d))) return feil('signatur', 403); d = JSON.parse(v.d) } catch { return feil('signatur', 403) }
@@ -155,7 +164,7 @@ export class Lager extends DurableObject {
   async alarm() {
     const na = this.naa(), t = V.time(na), dag = V.dato(na); await this.ctx.storage.setAlarm(Date.now() + 36e5 - (na % 36e5) + 12e4);
     try {
-      if (t == 4 && !this.en('SELECT 1 x FROM kopi WHERE dag=?', dag)) { this.sql.exec('INSERT OR REPLACE INTO kopi VALUES(?,?)', dag, JSON.stringify(this.innhold())); this.sql.exec('DELETE FROM kopi WHERE dag NOT IN (SELECT dag FROM kopi ORDER BY dag DESC LIMIT 14)'); this.sql.exec('DELETE FROM brems WHERE t<?', na - 2 * 864e5); for (const [k, v] of this.igjen) if (v.ut && v.ut < Date.now()) this.glem(k) }
+      if (t == 4 && !this.en('SELECT 1 x FROM kopi WHERE dag=?', dag)) { this.sql.exec('INSERT OR REPLACE INTO kopi VALUES(?,?)', dag, JSON.stringify(this.innhold())); this.sql.exec('DELETE FROM kopi WHERE dag NOT IN (SELECT dag FROM kopi ORDER BY dag DESC LIMIT 14)'); this.sql.exec('DELETE FROM brems WHERE t<?', na - 2 * 864e5); this.sql.exec('DELETE FROM tale WHERE t<?', Date.now() - 864e5); for (const [k, v] of this.igjen) if (v.ut && v.ut < Date.now()) this.glem(k) }
       const k = V.serieI(dag); if (t == 17 && k && this.brems('minn:' + dag, 864e5)) {
         const med = this.alle('SELECT * FROM ab WHERE pid IN (SELECT pid FROM runde WHERE serie=? UNION SELECT pid FROM spiller WHERE sommer IS NOT NULL) AND pid NOT IN (SELECT pid FROM runde WHERE serie=? AND dato=?) ORDER BY t DESC LIMIT 45', k, k, dag).filter(r => { const p = this.en('SELECT sommer FROM spiller WHERE pid=?', r.pid); return this.en('SELECT 1 x FROM runde WHERE serie=? AND pid=? LIMIT 1', k, r.pid) || p && p.sommer !== null && SOMMER[p.sommer][k] }), n = this.en('SELECT COUNT(*) n FROM runde WHERE serie=? AND dato=? AND ferdig>0', k, dag).n;
         await this.sendAlle(med, { t: V.SERIER[k].n + ' i kveld', b: n ? n + (n > 1 ? ' har' : ' har') + ' levert. Du kan spille til midnatt.' : 'Du kan spille til midnatt.', sti: '#vinter' }, 14400, 'runde');
@@ -184,7 +193,7 @@ export class Lager extends DurableObject {
       if (sti == '/start') { const r = this.start(pid, v); this.ses = null; return r } if (sti == '/hull') { const r = this.hull(pid, v); this.ses = null; return r }
       if (sti == '/krav') { if (v.n === null) { this.sql.exec('DELETE FROM krav WHERE pid=?', pid); return { ok: true } } if (!Number.isInteger(v.n) || !SOMMER[v.n]) return feil('navn'); if (this.en('SELECT 1 x FROM spiller WHERE sommer=?', v.n)) return feil('tatt', 409); this.sql.exec('INSERT OR REPLACE INTO krav VALUES(?,?,?)', pid, v.n, Date.now()); return { ok: true } }
       // Profilen slettes. Rundene slettes også, så ingenting om spilleren blir liggende
-      for (const t of ['spiller', 'nokkel', 'krav', 'runde', 'ab']) this.sql.exec(`DELETE FROM ${t} WHERE pid=?`, pid); this.ses = null; return { ok: true };
+      for (const t of ['spiller', 'nokkel', 'krav', 'runde', 'ab', 'tale']) this.sql.exec(`DELETE FROM ${t} WHERE pid=?`, pid); this.ses = null; return { ok: true };
     }
     if (sti == '/abonner') {
       const s = v.sub || {}, k = s.keys || {}; let u; try { u = new URL(s.endpoint) } catch { return feil('adresse') }
@@ -214,6 +223,11 @@ export default {
     if (q.method == 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (u.pathname == '/') return new Response('Serveren til Hof golfspill er i drift.', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     if (u.pathname == '/mqtt') return q.headers.get('Origin') == env.SIDE ? L.fetch(q) : new Response('', { status: 403 });
+    if (u.pathname.startsWith('/tale/')) { const id = u.pathname.slice(6), d = q.method == 'GET' && /^[a-z0-9]{20}$/.test(id) ? await L.taleUt(id) : null; return d ? new Response(d, { headers: { ...h, 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, max-age=86400' } }) : svar({ feil: 'finnes ikke' }, 404) }
+    if (u.pathname == '/tale') {
+      if (q.method != 'POST' || q.headers.get('Origin') != env.SIDE) return svar({ feil: 'ikke tillatt' }, 403); if (+q.headers.get('content-length') > 260000) return svar({ feil: 'for stort' }, 413);
+      const b = await q.arrayBuffer(); if (b.byteLength > 260000 || b.byteLength < 100) return svar({ feil: 'for stort' }, 413); const r = await L.taleInn(b, q.headers.get('cf-connecting-ip') || '-'); return svar(r, r.kode || 200);
+    }
     let v = {};
     if (u.pathname != '/nokkel' && u.pathname != '/sesong') {
       if (q.method != 'POST' || q.headers.get('Origin') != env.SIDE) return svar({ feil: 'ikke tillatt' }, 403);

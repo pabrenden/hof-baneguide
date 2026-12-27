@@ -37,6 +37,8 @@ GPS krever https. Det har GitHub Pages.
 - `pynt.js`: sponsorskilt og Jens i traktoren. Bare til å se på, påvirker ikke ballen eller scoren. Hvilken sponsor som står på hvilket hull, endres øverst i filen. Bildene ligger i `sponsorer/`.
 - `trening.js`: treningsområdet i 3D (matter, skilt, flagg og baller). Plasseringen av matter, mål og klipt gress står i `bane.json` under `tr`. Midten av matterekka og de to øvingsgreenene er satt etter Google Maps. Kantene på rangen og avstandene til målene er anslått.
 - `vinter.js`, `vinterside.js`: regler og sider for Vintersesongen.
+- `tale.js`: talemeldinger i chatten. Lyden ligger på serveren i ett døgn.
+- `diplom.js`: tegner diplomet til den som vinner.
 - `live.js`: de andre spillerne ute på banen, med navn, score og ball. Bare til å se på.
 - `sw.js`: gjør at appen virker uten nett.
 
