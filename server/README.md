@@ -7,8 +7,6 @@ Serveren til golfspillet på Hof. Den kjører på Cloudflare og har fire jobber:
 - **Vintersesongen:** tar imot hvert hull, regner ut poeng og tabeller, og tar kopi hver natt.
 - **Varsler:** invitasjoner, spillere på nett og dagens runde.
 
-Trykk her for å legge den ut på din egen konto:
+Cloudflare er koblet til dette repoet (Workers Builds, rotmappe `/`, kommando `npx wrangler deploy`). Oppsettet står i `wrangler.jsonc` i rotmappen, og serveren legges ut på nytt ved hver endring på `main`. Data blir liggende.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/pabrenden/hof-baneguide/tree/main/server)
-
-La navnet stå som `hof-server`. `src/vinter.js` er en kopi av `vinter.js` i spillet, og de to må være like.
+Adressen står i `nett.js`. `src/vinter.js` er en kopi av `vinter.js` i spillet, og de to må være like.

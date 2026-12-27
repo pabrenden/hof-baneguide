@@ -4,7 +4,7 @@
    liggende der i ett døgn, så det gjør ingenting om noen bytter app eller mister nettet en stund.
    Alle brukes samtidig, i tilfelle en er nede. Alt er kryptert med spillkoden. */
 {
-const STD=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],DOGN=86400,SERVER=window.HOF_SERVER??(window.HOF_TJENESTER?'':'https://hof-server.patborje.workers.dev'),EGEN=SERVER?SERVER.replace(/^http/,'ws')+'/mqtt':'';
+const STD=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],DOGN=86400,SERVER=window.HOF_SERVER??(window.HOF_TJENESTER?'':'https://hof-baneguide.patborje.workers.dev'),EGEN=SERVER?SERVER.replace(/^http/,'ws')+'/mqtt':'';
 const enc=new TextEncoder(),dec=new TextDecoder(),str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]},len=n=>{const o=[];do{let b=n&127;n>>=7;if(n)b|=128;o.push(b)}while(n);return o};
 const pakke=(t,b)=>new Uint8Array([t,...len(b.length),...b]);
 class Linje{ // én tilkobling til én tjeneste, kobler til igjen av seg selv
