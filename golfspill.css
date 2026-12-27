@@ -96,3 +96,4 @@ a.t{display:inline-block;padding:12px 0;color:var(--deep);font-weight:600}
 @media(orientation:portrait){#radio.tv{right:10px;top:calc(10px + env(safe-area-inset-top))}}
 #ark ul{margin:0;padding-left:20px}#ark ul li{margin:6px 0}
 body:has(#ark:not(:empty)) #radio.spill{top:calc(22px + env(safe-area-inset-top));right:max(26px,calc(50vw - 214px))}body:has(#ark:not(:empty)) #radio.spill .rknapp{width:54px;height:54px}
+.famev{grid-template-columns:repeat(4,auto)!important}.famev button{padding:0 4px}

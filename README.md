@@ -57,6 +57,8 @@ Chatten i klubbhuset kan leses av alle som har spillet. Meldingene ligger i ett 
 
 Egen server ligger i mappen `server` (Cloudflare Workers med en Durable Object). Den tar vare på medlemsliste, scorer og chat, låser hver profil til telefonen med en nøkkel, sender varsler og fører Vintersesongen. De to åpne MQTT-tjenestene er fortsatt med som reserve. Er serveren nede, virker alt unntatt Vintersesongen og varsler til lukket telefon.
 
+**Hall of Fame** (`fame.js`): serveren husker hver spillers beste score på hvert hull, og hvem som har vunnet. Rekorden står på skiltet ved utslaget. Er flere like gode, står den som gjorde det først. En vinner av Dagens slag, ukens turnering eller klubbmesterskapet skrives inn når admin eller tre spillere melder det samme. Direktelenke: `#fame`.
+
 Direktelenke til påmelding: `#bli-med`.
 
 **Vintersesongen** (`vinter.js`, `vinterside.js`): Damegolf, Seniorgolf, Onsdagsgolf og Herregolf spilles i spillet på faste dager fra 4. januar til banen åpner. Datoer, poeng og regler står øverst i `vinter.js`. Den samme filen ligger i `server/src`, og de to må være like. Hvert hull sendes til serveren når det er spilt. Sluttpoengene fra sommeren 2026 står i `server/src/sommer.js`, brukt etter avtale med klubben.
