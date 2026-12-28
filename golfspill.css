@@ -97,3 +97,10 @@ a.t{display:inline-block;padding:12px 0;color:var(--deep);font-weight:600}
 #ark ul{margin:0;padding-left:20px}#ark ul li{margin:6px 0}
 body:has(#ark:not(:empty)) #radio.spill{top:calc(22px + env(safe-area-inset-top));right:max(26px,calc(50vw - 214px))}body:has(#ark:not(:empty)) #radio.spill .rknapp{width:54px;height:54px}
 .famev{grid-template-columns:repeat(4,auto)!important}.famev button{padding:0 4px}
+
+/* Kort for turneringene som pågår */
+.opg{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;margin-top:8px;padding:9px 10px 9px 12px;border-radius:8px;background:#fff3b8;text-align:left}.opg span{flex:1;min-width:0;line-height:1.2}.opg b{display:block;font-size:18px}.opg small{display:block;font-size:14px;font-weight:500;margin-top:2px}
+.opg i{flex:none;font-style:normal;font-weight:700;font-size:17px;background:var(--yel);border-radius:6px;padding:11px 14px}.opg em{font-style:normal;font-size:13px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:2px}
+.opg.gjort{background:#ebf2ea;min-height:52px}.opg.gjort b{font-size:16px}.opg.gjort i{background:none;color:#1f7a37;font-size:22px;padding:0 10px}
+.logo.liten{width:120px;margin-bottom:6px}#ark .meldpaa{text-align:left}
+#ark .vinn{background:#fff;box-shadow:inset 0 0 0 1px #d3ddd5}

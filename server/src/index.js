@@ -227,6 +227,12 @@ export class Lager extends DurableObject {
     const na = this.naa(), t = V.time(na), dag = V.dato(na); await this.ctx.storage.setAlarm(Date.now() + 36e5 - (na % 36e5) + 12e4);
     try {
       if (t == 4 && !this.en('SELECT 1 x FROM kopi WHERE dag=?', dag)) { this.sql.exec('INSERT OR REPLACE INTO kopi VALUES(?,?)', dag, JSON.stringify(this.innhold())); this.sql.exec('DELETE FROM kopi WHERE dag NOT IN (SELECT dag FROM kopi ORDER BY dag DESC LIMIT 14)'); this.sql.exec('DELETE FROM brems WHERE t<?', na - 2 * 864e5); this.sql.exec('DELETE FROM tale WHERE t<?', Date.now() - 864e5); for (const [k, v] of this.igjen) if (v.ut && v.ut < Date.now()) this.glem(k) }
+      // Mandag kveld: si fra om at ukens turnering har startet på nytt. Høyst 45 om gangen, så det går over flere timer
+      if (V.ukedag(dag) == 0 && t >= 18 && t < 22) {
+        const side = this.en('SELECT COUNT(*) n FROM brems WHERE k LIKE ?', 'uke:' + dag + '%').n; if (this.brems('uke:' + dag + t, 6048e5)) {
+        const f = this.en("SELECT navn, pid FROM vinn WHERE id LIKE 'u%' AND pid<>'' AND d>=? ORDER BY d DESC LIMIT 1", V.pluss(dag, -2));
+        await this.sendAlle(this.alle('SELECT * FROM ab ORDER BY t DESC LIMIT 45 OFFSET ?', side * 45), { t: 'Ny uke, ny turnering', b: (f ? this.navner()(f.pid, f.navn) + ' vant forrige uke. ' : '') + 'Ukens turnering har startet på nytt. Klarer du å lede?', sti: '#uke' }, 14400, 'uke'); }
+      }
       const k = V.serieI(dag); if (t == 17 && k && this.brems('minn:' + dag, 864e5)) {
         const med = this.alle('SELECT * FROM ab WHERE pid IN (SELECT pid FROM runde WHERE serie=? UNION SELECT pid FROM spiller WHERE sommer IS NOT NULL UNION SELECT pid FROM med) AND pid NOT IN (SELECT pid FROM runde WHERE serie=? AND dato=?) ORDER BY t DESC LIMIT 45', k, k, dag).filter(r => { const p = this.en('SELECT sommer FROM spiller WHERE pid=?', r.pid); return this.en('SELECT 1 x FROM runde WHERE serie=? AND pid=? LIMIT 1', k, r.pid) || p && p.sommer !== null && SOMMER[p.sommer][k] || k == 'o' && !this.en('SELECT 1 x FROM runde WHERE pid=? LIMIT 1', r.pid) }), n = this.en('SELECT COUNT(*) n FROM runde WHERE serie=? AND dato=? AND ferdig>0', k, dag).n;
         await this.sendAlle(med, { t: V.SERIER[k].n + ' i kveld', b: n ? n + (n > 1 ? ' har' : ' har') + ' levert. Du kan spille til midnatt.' : 'Du kan spille til midnatt.', sti: '#vinter' }, 14400, 'runde');
