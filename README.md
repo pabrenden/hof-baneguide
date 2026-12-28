@@ -79,6 +79,6 @@ Admin blir du ved å åpne en hemmelig lenke én gang på telefonen din. Lenken 
 
 Kartverket (høydedata og kart), OpenStreetMap-bidragsytere (ODbL), hofgolfklubb.no (lengder, par, index, slope, lokale regler). Three.js r128 (MIT), qrcode-generator 2.0.4 (MIT) og Familjen Grotesk (OFL), se `vendor/`.
 
-## Drømmebanen og Engbanen
+## The Scottish Dream og Engbanen
 
-To baner med ni oppdiktede hull hver. Drømmebanen ligger på jordene vest for Hofveien, og Engbanen øst for Kopstadlinna. Terreng, skog, veier og hus er ekte, fra Kartverkets laserdata og OpenStreetMap. Hullene ligger i `nye.js`, og landskapet i `bane2.json` og `bane3.json`. I spillet har de nummer 18–26 (D1–D9) og 27–35 (E1–E9). De kan spilles i vanlige runder, i runder med venner og i turneringer spillerne lager selv. Dagens slag, ukens turnering, klubbmesterskapet og Vintersesongen bruker bare hull 0–17.
+To baner med ni oppdiktede hull hver. The Scottish Dream ligger på jordene vest for Hofveien, og Engbanen øst for Kopstadlinna. Terreng, skog, veier og hus er ekte, fra Kartverkets laserdata og OpenStreetMap. Hullene ligger i `nye.js`, og landskapet i `bane2.json` og `bane3.json`. I spillet har de nummer 18–26 (D1–D9) og 27–35 (E1–E9). De kan spilles i vanlige runder, i runder med venner og i turneringer spillerne lager selv. Dagens slag, ukens turnering, klubbmesterskapet og Vintersesongen bruker bare hull 0–17.

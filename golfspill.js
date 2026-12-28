@@ -9,7 +9,7 @@ const les=(k,d)=>{try{return JSON.parse(localStorage.getItem('hofspill-'+k))??d}
 const KO=[['Driver',200,13,.05],['3-wood',185,15,.08],['5-wood',170,18,.12],['Hybrid',158,20,.16],['5-jern',147,22,.2],['6-jern',137,25,.25],['7-jern',127,28,.3],['8-jern',117,31,.35],['9-jern',106,35,.42],['PW',94,40,.5],['SW',72,48,.55],['LW',52,55,.6],['Putter',0,0,0]],PUTT=12;
 const G9=9.81,DT=1/200,KD=.0047,KL=.0030;
 let D,H,hts,W,ren,cam,scene;
-/* Verdener: 0 er Hof, 1 er Drømmebanen og 2 er Engbanen (nye.js). Hullene ligger i samme liste H: 0–17 er Hof, så ni for hver av de nye.
+/* Verdener: 0 er Hof, 1 er The Scottish Dream og 2 er Engbanen (nye.js). Hullene ligger i samme liste H: 0–17 er Hof, så ni for hver av de nye.
    D, hts, FL, TRE og BK hører til verdenen som er i bruk. Alt som teller i klubben, bruker bare hull 0–17. */
 const BAN=HofNye.baner,VD=[null,...BAN.map(()=>null)];let vNr=0;const hv=h=>h<18?0:1+((h-18)/9|0),hn_=HofNye.nr,bn_=v=>v?BAN[v-1].navn:'Hof';
 const settVerden=v=>{const q=VD[v];vNr=v;D=q.D;hts=q.hts;FL=q.FL;TRE=q.TRE;BK=q.BK},iVerden=(v,f)=>{if(v==vNr)return f();const g=vNr;settVerden(v);try{return f()}finally{settVerden(g)}};
@@ -555,7 +555,7 @@ let moett=false;function moete(){if(moett||!profil||!H||G||nett||utestengt()||!V
 /* ---------- startmeny ---------- */
 const opp=Object.assign({jeg:'',navn:['Spiller 1','Spiller 2'],tee:0,runde:'t3',hull:0,form:'slag',medHcp:false,kolle:6},les('oppsett2',{})),lagreOpp=()=>lagre('oppsett2',opp);
 function valg(liste,na,sett){const d=el('div','valg');liste.forEach(([v,t])=>{const b=el('button','',t);b.setAttribute('aria-pressed',na===v);b.onclick=()=>{na=v;[...d.children].forEach(c=>c.setAttribute('aria-pressed',c==b));sett(v)};d.append(b)});return d}
-// Hullene på Hof øverst, og Drømmebanen under. Bare ett valg gjelder
+// Hullene på Hof øverst, og The Scottish Dream under. Bare ett valg gjelder
 function hullValg(L,na,sett,lenke){const d=el('div'),tegn_=()=>{d.textContent='';const velg=v=>{na=v;tegn_();sett(v)};d.append(valg(L,na,velg));BAN.forEach((b,i)=>{const h=el('p','nyb');h.append(el('b','',b.navn));if(lenke){const k=el('button','','Se banen');k.setAttribute('aria-label','Se '+b.navn);k.onclick=()=>visDrom(i+1);h.append(k)}d.append(h,valg(RUNDER2[i],na,velg))});d.append(valg(RUNDER3,na,velg))};tegn_();return d}
 /* ---------- siden om hver av de nye banene ---------- */
 function visDrom(v=1){const B_=BAN[v-1],DN=B_.navn,L_=RUNDER2[v-1].map(x=>x[0]),n0=9+v*9;const c=el('canvas','dromkart');c.setAttribute('role','img');c.setAttribute('aria-label','Kart over de ni hullene på '+DN);const N=H.slice(n0,n0+9),par=N.reduce((a,h)=>a+h.par,0),m=N.reduce((a,h)=>a+h.len[0],0),sett=r=>()=>{opp.runde=r;if(!FORMER[opp.form]||FORMER[opp.form].egen||FORMER[opp.form].flere)opp.form='slag';lagreOpp();const gr=ferskRunde();if(gr)ark(el('h1','','Starte ny runde?'),el('p','','Du har en runde som ikke er ferdig. Den slettes.'),knapp('Start',spillAlene,1),knapp('Tilbake',()=>visDrom(v)));else spillAlene()};
