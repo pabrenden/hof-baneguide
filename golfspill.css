@@ -104,3 +104,5 @@ body:has(#ark:not(:empty)) #radio.spill{top:calc(22px + env(safe-area-inset-top)
 .opg.gjort{background:#ebf2ea;min-height:52px}.opg.gjort b{font-size:16px}.opg.gjort i{background:none;color:#1f7a37;font-size:22px;padding:0 10px}
 .logo.liten{width:120px;margin-bottom:6px}#ark .meldpaa{text-align:left}
 #ark .vinn{background:#fff;box-shadow:inset 0 0 0 1px #d3ddd5}
+
+#bytt{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:var(--deep);color:#fff;font-size:26px;font-weight:700;text-align:center;padding:24px}#bytt[hidden]{display:none}.nyb{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0}.nyb button{min-height:40px;padding:0 4px;background:none;color:var(--deep);font-weight:600;font-size:16px;text-decoration:underline}.dromkart{display:block;width:100%;border-radius:8px;margin:12px 0}

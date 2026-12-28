@@ -78,3 +78,7 @@ Admin blir du ved å åpne en hemmelig lenke én gang på telefonen din. Lenken 
 ## Kilder
 
 Kartverket (høydedata og kart), OpenStreetMap-bidragsytere (ODbL), hofgolfklubb.no (lengder, par, index, slope, lokale regler). Three.js r128 (MIT), qrcode-generator 2.0.4 (MIT) og Familjen Grotesk (OFL), se `vendor/`.
+
+## Drømmebanen
+
+Ni oppdiktede hull på jordene vest for Hofveien. Terreng, skog og hus er ekte, fra Kartverkets laserdata og OpenStreetMap. Hullene ligger i `nye.js`, og landskapet i `bane2.json`. I spillet har de nummer 18–26 og vises som D1–D9. De kan spilles i vanlige runder, i runder med venner og i turneringer spillerne lager selv. Dagens slag, ukens turnering, klubbmesterskapet og Vintersesongen bruker bare hull 0–17.
