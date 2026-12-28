@@ -159,7 +159,7 @@ export class Lager extends DurableObject {
 
   /* ---------- Hall of Fame ---------- */
   fame() {
-    const nv = this.navner(), na = this.naa(), idag = V.dato(na), rek = [0, 1].map(() => Array(27).fill(null));
+    const nv = this.navner(), na = this.naa(), idag = V.dato(na), rek = [0, 1].map(() => Array(36).fill(null));
     for (const r of this.alle('SELECT * FROM rekord ORDER BY slag, t')) { const g = rek[r.tee][r.hull]; if (!g) rek[r.tee][r.hull] = [r.slag, r.pid, nv(r.pid), r.t, 0]; else if (g[0] == r.slag) g[4]++ }
     const R = this.alle('SELECT serie,dato,pid,slag,d,v,ferdig t FROM runde WHERE ferdig>0 AND dato<?', idag), G = {}, vinter = []; for (const r of R) (G[r.serie + r.dato] ||= []).push(r);
     for (const k in G) { const L = V.plasser(k[0], G[k]); if (V.rundeFor(k[0], k.slice(1))?.prove) continue; if (L.length) vinter.push({ id: 'v' + k, i: L[0].pid, navn: nv(L[0].pid), res: L[0].v + (V.SERIER[k[0]].f == 'stable' ? ' poeng' : ' slag'), d: k.slice(1), av: L.length }) }
@@ -169,7 +169,7 @@ export class Lager extends DurableObject {
   }
   rekord(pid, L) {
     if (!Array.isArray(L) || !L.length || L.length > 60) return feil('hull'); const na = this.naa();
-    for (const x of L) { if (!Array.isArray(x)) return feil('hull'); const [h, t, n, naar] = x; if (!Number.isInteger(h) || h < 0 || h > 26 || t !== 0 && t !== 1 || !Number.isInteger(n) || n < (V.PAR[h] == 5 || h == 22 || h == 25 ? 2 : 1) || n > 20) return feil('hull'); const g = this.en('SELECT slag FROM rekord WHERE hull=? AND tee=? AND pid=?', h, t, pid); if (!g || n < g.slag) this.sql.exec('INSERT OR REPLACE INTO rekord VALUES(?,?,?,?,?)', h, t, pid, n, Number.isInteger(naar) && naar <= na && naar > na - 14 * 864e5 ? naar : na) }
+    for (const x of L) { if (!Array.isArray(x)) return feil('hull'); const [h, t, n, naar] = x; if (!Number.isInteger(h) || h < 0 || h > 35 || t !== 0 && t !== 1 || !Number.isInteger(n) || n < (V.PAR[h] == 5 || h == 22 || h == 25 || h == 30 ? 2 : 1) || n > 20) return feil('hull'); const g = this.en('SELECT slag FROM rekord WHERE hull=? AND tee=? AND pid=?', h, t, pid); if (!g || n < g.slag) this.sql.exec('INSERT OR REPLACE INTO rekord VALUES(?,?,?,?,?)', h, t, pid, n, Number.isInteger(naar) && naar <= na && naar > na - 14 * 864e5 ? naar : na) }
     this.fm = null; return { ok: true };
   }
   // En vinner skrives inn når admin melder det, eller når tre ulike spillere har kommet fram til det samme
