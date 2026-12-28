@@ -1,0 +1,38 @@
+'use strict';
+/* Flyover fra Hof og over de nye banene, med navn og et lite kart. Kan vises i spillet, og admin kan lagre den som video.
+   Alt regnes ut fra tiden t i sekunder, så hvert bilde blir likt hver gang. Koordinatene er Hof sine (meter øst og nord for klubbhuset, omtrent). */
+window.HofFilm=({NA,V,cam,scene,ren,grunn,baner,logo})=>{
+// [tid, kamera x, y, høyde over bakken, ser mot x, y]
+const R=[[0,-40,470,150,-130,170],[4,-95,250,100,-170,20],[7.5,-150,20,78,-235,-200],[10.5,-205,-190,66,-300,-395],[13,-262,-325,60,-450,-470],[15.5,-400,-430,70,-640,-520],[19,-650,-545,82,-880,-660],[22,-860,-650,88,-1010,-700],[25,-1010,-590,92,-1130,-430],[28,-1110,-390,95,-1130,-200],[31,-1010,-190,95,-820,-130],[34,-800,-70,98,-560,-230],[37.5,-520,-130,105,-230,30],[41,-260,95,82,-50,215],[43.5,-105,195,62,110,290],[46,45,285,66,230,410],[49,235,390,74,440,315],[52,465,335,80,625,205],[55,625,150,86,540,-50],[58,560,-60,110,350,90],[62,380,-420,420,-150,-60],[67,-140,-1120,860,-330,-190],[72,-330,-1330,1000,-380,-200]];
+const SLUTT=74,TEKST=[[0,5.5,'Hof','Banen vi kjenner, 18 hull'],[9.5,14.6,'Over Hofveien','Rett bak utslaget på hull 5'],[15.4,21.5,baner[0].navn,'Ni nye hull. Kupert, med 30 meter fall på hull 3'],[25,29.5,'Nede i dalen','Hull 5, 6 og 7'],[36,40.4,'Tilbake til Hof','Klubbhuset og utslaget på hull 1'],[41.4,45.6,'Over Kopstadlinna','Rett over veien fra klubbhuset'],[46.6,53,baner[1].navn,'Ni nye hull langs bekken'],[63.5,73.4,'Tre baner, 36 hull','Spill dem på mobilen, gratis']];
+// Myk kurve gjennom punktene, i riktig tid
+const kurve=(t,k)=>{let i=1;while(i<R.length-1&&R[i][0]<t)i++;const a=R[i-1],b=R[i],h=b[0]-a[0],u=Math.max(0,Math.min(1,(t-a[0])/h)),s=j=>{const p=R[Math.max(0,j-1)],n=R[Math.min(R.length-1,j+1)];return j==0||j==R.length-1?0:(n[k]-p[k])/(n[0]-p[0])},u2=u*u,u3=u2*u;return a[k]*(2*u3-3*u2+1)+s(i-1)*h*(u3-2*u2+u)+b[k]*(3*u2-2*u3)+s(i)*h*(u3-u2)};
+// Bakken under kameraet jevnes ut, så det ikke humper
+const jevn=(x,y)=>{let z=0;for(const[a,b]of[[0,0],[45,0],[-45,0],[0,45],[0,-45]])z+=grunn(x+a,y+b)/5;return z};
+function kamera(t){t=Math.min(t,R[R.length-1][0]);const p=[1,2,3,4,5].map(k=>kurve(t,k));
+  // stående bilde er smalere, så der går vi høyere til slutt for å få med alle banene
+  if(cam.aspect<1&&t>58){const u=Math.min(1,(t-58)/11),e=u*u*(3-2*u);p[2]*=1+.62*e;p[1]-=560*e;p[0]-=40*e}cam.position.copy(V(p[0],jevn(p[0],p[1])+p[2],p[1]));cam.up.set(0,1,0);cam.lookAt(V(p[3],jevn(p[3],p[4]),p[4]));return p}
+/* ---------- tekst og kart oppå bildet ---------- */
+const F="'Familjen Grotesk',sans-serif";let KART=null;
+const boks=(g,x,y,b,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+b,y,x+b,y+h,r);g.arcTo(x+b,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+b,y,r);g.closePath()};
+function oppaa(g,W,H,t,p){const e=Math.min(W,H)/720,m=30*e;
+  // kartet viskes ut før sluttbildet, der alle banene uansett er med
+  if(!KART)KART=NA.kart(900);const kv=Math.max(0,Math.min(1,(63-t)/.8));if(kv>0){const kb=(W<H?.43:.27)*W,kh=kb*KART.h/KART.b,kx=W-kb-m,ky=m,q=v=>[kx+(v[0]-KART.x0)*kb/KART.b,ky+(KART.y1-v[1])*kh/KART.h];g.save();g.globalAlpha=kv;g.save();g.shadowColor='#0007';g.shadowBlur=14*e;boks(g,kx,ky,kb,kh,10*e);g.fillStyle='#fff';g.fill();g.restore();g.save();boks(g,kx,ky,kb,kh,10*e);g.clip();g.drawImage(KART.c,kx,ky,kb,kh);
+  // der vi har vært, og der vi er
+  g.lineJoin=g.lineCap='round';g.strokeStyle='#ffd21f';g.lineWidth=3.4*e;g.beginPath();for(let s=0;s<=Math.min(t,60);s+=.25){const a=q([kurve(s,1),kurve(s,2)]);g[s?'lineTo':'moveTo'](...a)}g.stroke();
+  for(const[n,x,y]of[['Hof',-130,-60],[baner[0].navn,-830,-560],[baner[1].navn,330,240]]){const[a,b]=q([x,y]);g.font=`700 ${W<H?19*e:17*e}px ${F}`;g.textAlign='center';g.lineWidth=4*e;g.strokeStyle='#12331fdd';g.strokeText(n,a,b);g.fillStyle='#fff';g.fillText(n,a,b)}
+  if(t<62){const[a,b]=q(p),v=Math.atan2(-(p[4]-p[1]),p[3]-p[0]);g.save();g.translate(a,b);g.rotate(v);g.fillStyle='#c91d29';g.strokeStyle='#fff';g.lineWidth=2.4*e;g.beginPath();g.moveTo(13*e,0);g.lineTo(-8*e,8*e);g.lineTo(-4*e,0);g.lineTo(-8*e,-8*e);g.closePath();g.stroke();g.fill();g.restore()}g.restore();g.save();boks(g,kx,ky,kb,kh,10*e);g.lineWidth=3*e;g.strokeStyle='#fff';g.stroke();g.restore();g.restore()}
+  // navnet på hver bane, der den ligger, i sluttbildet
+  if(t>63){const k=Math.min(1,(t-63)/1.2);for(const[n,u,x,y]of[['Hof','18 hull',-170,-60],[baner[0].navn,'9 hull',-860,-520],[baner[1].navn,'9 hull',330,230]]){const q=V(x,grunn(x,y)+30,y).project(cam);if(q.z>1)continue;const a=(q.x+1)/2*W,b=(1-q.y)/2*H,st=30*e;g.save();g.globalAlpha=k;g.textAlign='center';g.font=`700 ${st}px ${F}`;const w=g.measureText(n).width+30*e,x0=Math.max(8*e,Math.min(W-w-8*e,a-w/2)),h=62*e;boks(g,x0,b-h-16*e,w,h,9*e);g.fillStyle='#f7c600';g.fill();g.beginPath();g.moveTo(a-11*e,b-17*e);g.lineTo(a,b);g.lineTo(a+11*e,b-17*e);g.fill();g.fillStyle='#12331f';g.fillText(n,x0+w/2,b-h+14*e);g.font=`600 ${20*e}px ${F}`;g.fillText(u,x0+w/2,b-26*e);g.restore()}}
+  for(const[a,b,o,u]of TEKST){if(t<a||t>b)continue;const k=Math.min(1,(t-a)/.45,(b-t)/.4),s=k*k*(3-2*k);g.save();g.globalAlpha=s;let st=58*e,us=29*e;const maks=W-2*m-52*e;g.font=`700 ${st}px ${F}`;while(g.measureText(o).width>maks){st*=.95;g.font=`700 ${st}px ${F}`}const w1=g.measureText(o).width;g.font=`500 ${us}px ${F}`;while(g.measureText(u).width>maks){us*=.95;g.font=`500 ${us}px ${F}`}const w2=g.measureText(u).width,b_=Math.max(w1,w2)+52*e,h=st+us+46*e,x=m,y=H-m-h-(W<H?H*.09:0)+(1-s)*18*e;boks(g,x,y,b_,h,12*e);g.fillStyle='#174a2bee';g.fill();g.fillStyle='#f7c600';g.fillRect(x,y+14*e,7*e,h-28*e);g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.font=`700 ${st}px ${F}`;g.fillText(o,x+28*e,y+14*e+st*.9);g.font=`500 ${us}px ${F}`;g.fillText(u,x+28*e,y+24*e+st+us*.95);g.restore()}
+  if(logo&&logo.naturalWidth){const lb=112*e,lh=lb*logo.naturalHeight/logo.naturalWidth;g.save();boks(g,m,m,lb+20*e,lh+16*e,9*e);g.fillStyle='#fff';g.fill();g.drawImage(logo,m+10*e,m+8*e,lb,lh);g.restore()}
+  const ut=Math.max(0,.7-t,t-(SLUTT-.7))/.7;if(ut>0){g.fillStyle=`rgba(12,28,18,${Math.min(1,ut)})`;g.fillRect(0,0,W,H)}}
+/* ett bilde: 3D først, så tekst og kart */
+const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});let gml=null;
+function start(W,H){const s=new THREE.Vector2();ren.getSize(s);gml={w:s.x,h:s.y,pr:ren.getPixelRatio(),asp:cam.aspect,fov:cam.fov,n:scene.fog.near,f:scene.fog.far};c.width=W;c.height=H;ren.setPixelRatio(1);ren.setSize(W,H,false);cam.clearViewOffset();cam.aspect=W/H;cam.fov=W<H?66:46;cam.updateProjectionMatrix();return c}
+function bilde(t,foer){const p=kamera(t),h=p[2];scene.fog.near=500+h*2;scene.fog.far=3200+h*5;foer&&foer(t);ren.render(scene,cam);g.drawImage(ren.domElement,0,0,c.width,c.height);oppaa(g,c.width,c.height,t,p)}
+function slutt(){if(!gml)return;ren.setPixelRatio(gml.pr);ren.setSize(gml.w,gml.h);cam.aspect=gml.asp;cam.fov=gml.fov;scene.fog.near=gml.n;scene.fog.far=gml.f;cam.updateProjectionMatrix();gml=null}
+/* ---------- opptak ---------- */
+const TYPER=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'],type=()=>window.MediaRecorder&&c.captureStream?TYPER.find(t=>MediaRecorder.isTypeSupported(t)):null;
+function opptak(){const t=type();if(!t)return null;const D=[],r=new MediaRecorder(c.captureStream(30),{mimeType:t,videoBitsPerSecond:c.width*c.height>1.2e6?14e6:9e6});r.ondataavailable=e=>e.data&&e.data.size&&D.push(e.data);r.start(1000);return{stopp:()=>new Promise(ok=>{r.onstop=()=>ok(new Blob(D,{type:t.split(';')[0]}));r.stop()}),avbryt(){r.onstop=null;try{r.stop()}catch(e){}}}}
+return{SLUTT,c,start,bilde,slutt,type,opptak}};

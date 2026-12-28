@@ -1,13 +1,6 @@
 // 3D-modellen av banen, brukt av golfspillet.
 // lagBane(D, hts, renderer) gir en ferdig scene med terreng, vann, hus, trær og kraftlinje.
-window.lagBane=(D,hts,ren,valg={})=>{
-const H=D.holes,V=(x,h,y)=>new THREE.Vector3(x,h,-y),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const hAt=valg.hoyde;
-const pairs=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
-const fin=!!valg.fin,TID={value:0},lin=c=>new THREE.Color(c).convertSRGBToLinear();
-let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-function ground(){
-  const S=Math.min(valg.S||4,ren.capabilities.maxTextureSize/(D.Y1-D.Y0)),c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
+window.HofMal={bakke(D,S,rnd,fin){const H=D.holes,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
   const g=c.getContext('2d',{willReadFrequently:true});g.scale(S,S);g.translate(-D.X0,D.Y1);g.scale(1,-1);g.lineJoin=g.lineCap='round';
   const P=(f,k=0)=>{g.beginPath();for(let i=k;i<f.length;i+=2)g[i==k?'moveTo':'lineTo'](f[i],f[i+1]);};
   g.fillStyle='#6f9148';g.fillRect(D.X0,D.Y0,W,L);
@@ -17,18 +10,31 @@ function ground(){
   g.globalAlpha=1;
   for(let i=0;i<D.tree.length;i+=3){g.fillStyle='#2f4a2533';g.beginPath();g.arc(D.tree[i],D.tree[i+1],1.2+D.tree[i+2]*.2,0,7);g.fill()}
   for(const s of D.stream){P(s);g.strokeStyle='#4f7f8d';g.lineWidth=1.1;g.stroke()}
-  D.fair.forEach(f=>{const n=f[0]-1;P(f,1);g.closePath();g.strokeStyle='#5f9143';g.lineWidth=5;g.stroke();g.fillStyle='#6ea34a';g.fill();g.save();g.clip();
-    const h=H[n],a=h.land[0]||h.tee[0],b=h.pin,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);g.translate(b[0],b[1]);g.rotate(ang);g.fillStyle='#85bb5e';for(let k=-14;k<14;k+=2)g.fillRect(-500,k*4.5,620,4.5);g.restore()});
+  this.fair(g,D);
   // treningsområdet: klippet gress, grus ved mattene og ringer rundt målene
   if(D.tr){for(const[f,a,b]of[[D.tr.range,'#74a550','#7eae58'],[D.tr.klipp,'#6fa64b','#7ab154']]){P(f);g.closePath();g.strokeStyle='#64934a';g.lineWidth=4;g.stroke();g.fillStyle=a;g.fill();g.save();g.clip();g.translate(D.tr.matter[0][0],D.tr.matter[0][1]);g.rotate(D.tr.ret);g.fillStyle=b;for(let k=-20;k<30;k+=2)g.fillRect(-200,k*5,480,5);g.restore()}
     const m=D.tr.matter,e=m[m.length-1];g.strokeStyle='#b9ae97';g.lineWidth=5;g.lineCap='butt';g.beginPath();g.moveTo(m[0][0]-3,m[0][1]-2);g.lineTo(e[0]+3,e[1]+2);g.stroke();g.lineCap='round';D.tr.maal.forEach((p,i)=>{for(const[q,w]of[[9+i*2,.7],[4.5+i,.5]]){g.strokeStyle='#ffffffd0';g.lineWidth=w;g.beginPath();g.arc(p[0],p[1],q,0,7);g.stroke()}})}
   for(const r of D.road){P(r,2);if(r[0]>4){g.strokeStyle='#8c9a68';g.lineWidth=r[0]+2;g.stroke()}g.strokeStyle=r[1]?'#b9ab8c':'#85878a';g.lineWidth=r[0];g.stroke()}
+  this.hull(g,D,fin);
+  return{c,g}},
+// Fairway med klippestriper
+fair(g,D){const H=D.holes,P=(f,k=0)=>{g.beginPath();for(let i=k;i<f.length;i+=2)g[i==k?'moveTo':'lineTo'](f[i],f[i+1])};
+  D.fair.forEach(f=>{const n=f[0]-1;P(f,1);g.closePath();g.strokeStyle='#5f9143';g.lineWidth=5;g.stroke();g.fillStyle='#6ea34a';g.fill();g.save();g.clip();
+    const h=H[n],a=h.land[0]||h.tee[0],b=h.pin,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);g.translate(b[0],b[1]);g.rotate(ang);g.fillStyle='#85bb5e';for(let k=-14;k<14;k+=2)g.fillRect(-500,k*4.5,620,4.5);g.restore()});},
+// Greener, bunkere, vann og utslag
+hull(g,D,fin){const H=D.holes,P=(f,k=0)=>{g.beginPath();for(let i=k;i<f.length;i+=2)g[i==k?'moveTo':'lineTo'](f[i],f[i+1])};
   for(const f of D.green){P(f);g.closePath();g.strokeStyle='#7cba55';g.lineWidth=4.5;g.stroke();g.fillStyle='#93c767';g.fill();g.save();g.clip();g.fillStyle='#9fd074';for(let k=-460;k<500;k+=3)g.fillRect(-460,k,960,1.5);g.restore()}
   // bunkere: torvkant rundt, skygge under kanten på solsiden og lys sand på den andre
   for(const f of D.bunker){P(f);g.closePath();g.strokeStyle='#5d8a3d';g.lineWidth=2.2;g.stroke();g.strokeStyle='#40642b';g.lineWidth=.9;g.stroke();g.fillStyle='#eddcb2';g.fill();g.save();g.clip();for(const[dx,dy,w,c]of[[.55,.35,2.4,'#a98b5530'],[.35,.22,1.5,'#8f713f48'],[.12,.08,.7,'#6e552e70'],[-.5,-.32,1.6,'#fff6dc60']]){g.save();g.translate(dx,dy);P(f);g.closePath();g.strokeStyle=c;g.lineWidth=w;g.stroke();g.restore()}g.restore()}
   for(const f of D.water){P(f,1);g.closePath();g.strokeStyle='#6d7844';g.lineWidth=2.6;g.stroke();g.fillStyle=fin?'#3a544a':'#2f6275';g.fill()}
-  H.forEach((h,n)=>h.tee.forEach(t=>{const q=h.land[0]||h.pin;g.save();g.translate(t[0],t[1]);g.rotate(Math.atan2(q[1]-t[1],q[0]-t[0]));g.fillStyle='#5b9440';g.fillRect(-6,-4,9,8);g.fillStyle='#8ccb62';g.fillRect(-5.4,-3.4,7.8,6.8);g.restore()}));
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t}
+  H.forEach((h,n)=>h.tee.forEach(t=>{const q=h.land[0]||h.pin;g.save();g.translate(t[0],t[1]);g.rotate(Math.atan2(q[1]-t[1],q[0]-t[0]));g.fillStyle='#5b9440';g.fillRect(-6,-4,9,8);g.fillStyle='#8ccb62';g.fillRect(-5.4,-3.4,7.8,6.8);g.restore()}));}};
+window.lagBane=(D,hts,ren,valg={})=>{
+const H=D.holes,V=(x,h,y)=>new THREE.Vector3(x,h,-y),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const hAt=valg.hoyde;
+const pairs=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
+const fin=!!valg.fin,TID={value:0},lin=c=>new THREE.Color(c).convertSRGBToLinear();
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+let MAL=null;function ground(){const S=Math.min(valg.S||4,ren.capabilities.maxTextureSize/(D.Y1-D.Y0));MAL=HofMal.bakke(D,S,rnd,fin);MAL.t=new THREE.CanvasTexture(MAL.c);MAL.t.encoding=THREE.sRGBEncoding;MAL.t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return MAL.t}
 
 // Gress med korn som bare vises tett på
 // Myk støy, brukt i skyer, vann og gress
@@ -74,8 +80,8 @@ function trees(){
   const cx=(D.X0+D.X1)/2,cy=(D.Y0+D.Y1)/2,hw=(D.X1-D.X0)/2,hl=(D.Y1-D.Y0)/2;
   for(let i=0;i<9000&&A[4].length+A[5].length<(valg.lav?900:2600);i++){const x=cx+(rnd()-.5)*1500,y=cy+(rnd()-.5)*2200,s=Math.max(Math.abs(x-cx)/hw,Math.abs(y-cy)/hl);if(s<1.03||s>2.6||Math.sin(x*.011+2)+Math.sin(y*.009+x*.004)+Math.sin(y*.021)*.6<.35)continue;
     const z=hAt(cx+(x-cx)/s,cy+(y-cy)/s),m=z*.6+28,g=s<1.35?z+(m-z)*(s-1)/.35:m+(72-m)*(s-1.35)/1.65;A[rnd()<.7?4:5].push([x,y,12+rnd()*9,g])}
-  A.forEach((L,k)=>{const m=new THREE.InstancedMesh([...F,granF,lauvF][k],lovfjern(new THREE.MeshLambertMaterial({vertexColors:true})),L.length),o=new THREE.Object3D(),c=new THREE.Color();L.forEach(([x,y,h,g],i)=>{o.position.set(x,(g===undefined?hAt(x,y):g)-.2,-y);o.rotation.y=rnd()*6;const w=h*(k==1||k==5?(h<7?1.25:.88):k==2?.95:k==3?.92:.88)*(.9+rnd()*.3);o.scale.set(w,h*1.04,w);o.updateMatrix();m.setMatrixAt(i,o.matrix);const s=.8+rnd()*.4;c.setRGB(s*(.92+rnd()*.2),s,s*.9);m.setColorAt(i,c)});m.castShadow=k<4;m.receiveShadow=false;m.frustumCulled=false;scene.add(m);if(k<4)TRAER[k]={m,L}})}
-const TRAER=[];
+  A.forEach((L,k)=>{const m=new THREE.InstancedMesh([...F,granF,lauvF][k],lovfjern(new THREE.MeshLambertMaterial({vertexColors:true})),L.length),o=new THREE.Object3D(),c=new THREE.Color();L.forEach(([x,y,h,g],i)=>{o.position.set(x,(g===undefined?hAt(x,y):g)-.2,-y);o.rotation.y=rnd()*6;const w=h*(k==1||k==5?(h<7?1.25:.88):k==2?.95:k==3?.92:.88)*(.9+rnd()*.3);o.scale.set(w,h*1.04,w);o.updateMatrix();m.setMatrixAt(i,o.matrix);const s=.8+rnd()*.4;c.setRGB(s*(.92+rnd()*.2),s,s*.9);m.setColorAt(i,c)});m.castShadow=k<4;m.receiveShadow=false;m.frustumCulled=false;(k<4?scene:OML).add(m);if(k<4)TRAER[k]={m,L}})}
+const TRAER=[],OML=new THREE.Group();
 
 
 // Speilbildet i vannet: omgivelsene tas opp én gang per hull, fra det nærmeste vannet
@@ -108,7 +114,7 @@ sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-560;sc.right=560;sc.top=
   const ring=[];for(let i=0;i<D.nx;i++)ring.push([i,0]);for(let j=1;j<D.ny;j++)ring.push([D.nx-1,j]);for(let i=D.nx-2;i>=0;i--)ring.push([i,D.ny-1]);for(let j=D.ny-2;j>=0;j--)ring.push([0,j]);
   const rp=[],rc=[],ri=[],cx=(D.X0+D.X1)/2,cy=(D.Y0+D.Y1)/2,cA=new THREE.Color('#6f9148').convertSRGBToLinear(),cB=new THREE.Color('#5b7f55').convertSRGBToLinear();
   ring.forEach(([i,j],m)=>{const x=D.X0+i*2,y=D.Y1-j*2,z=hts[j*D.nx+i];[[1,z,0],[1.35,z*.6+70*.4,0],[3,72,.5],[9,74+30*Math.sin(m*.021)+22*Math.sin(m*.057),1]].forEach(([s,q,w])=>{rp.push(cx+(x-cx)*s,q,-(cy+(y-cy)*s));const c=cA.clone().lerp(cB,w);rc.push(c.r,c.g,c.b)});if(m)for(let s=0;s<3;s++){const a=(m-1)*4+s;ri.push(a,a+4,a+1,a+1,a+4,a+5)}});
-  G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));G.setAttribute('color',new THREE.Float32BufferAttribute(rc,3));G.setIndex(ri);G.setAttribute('normal',new THREE.Float32BufferAttribute(rp.map((_,i)=>i%3==1?1:0),3));scene.add(new THREE.Mesh(G,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
+  G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));G.setAttribute('color',new THREE.Float32BufferAttribute(rc,3));G.setIndex(ri);G.setAttribute('normal',new THREE.Float32BufferAttribute(rp.map((_,i)=>i%3==1?1:0),3));OML.add(new THREE.Mesh(G,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));scene.add(OML);
   // vann
   const wm=new THREE.MeshPhongMaterial({color:lin(fin?'#1f5566':'#2c6f86'),specular:0x141210,shininess:180});wm.onBeforeCompile=q=>{q.uniforms.myk={value:STOY};q.uniforms.tid=TID;q.uniforms.him={value:lin('#a9cfe6')};if(fin){q.uniforms.speil=SPEIL;q.uniforms.harSpeil=HAR;q.uniforms.solR={value:solR}}q.vertexShader='varying vec3 vW;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     q.fragmentShader='varying vec3 vW;uniform sampler2D myk;uniform float tid;uniform vec3 him;'+(fin?'uniform samplerCube speil;uniform float harSpeil;uniform vec3 solR;':'')+'\n'+q.fragmentShader.replace('#include <normal_fragment_maps>',`vec2 a=vW.xz*.16+vec2(tid*.021,tid*.013),b=vW.xz*.41-vec2(tid*.03,tid*.017);float e=.02;float n0=texture2D(myk,a).r+texture2D(myk,b).r*.5;vec2 gr=vec2(texture2D(myk,a+vec2(e,0.)).r+texture2D(myk,b+vec2(e,0.)).r*.5-n0,texture2D(myk,a+vec2(0.,e)).r+texture2D(myk,b+vec2(0.,e)).r*.5-n0);normal=normalize((viewMatrix*vec4(-gr.x*.8,1.,-gr.y*.8,0.)).xyz);`)
@@ -158,7 +164,7 @@ function lagNaer(){
 const O=new THREE.Object3D(),NUL=new THREE.Matrix4().makeScale(0,0,0),MT=new THREE.Matrix4(),FC=new THREE.Color();let skjult=[];
 const tilLinje=(p,P)=>{let m=1e9;for(let i=0;i<P.length-1;i++){const dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],t=Math.max(0,Math.min(1,((p[0]-P[i][0])*dx+(p[1]-P[i][1])*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(p[0]-P[i][0]-dx*t,p[1]-P[i][1]-dy*t))}return m};
 function hull(P){for(const[k,i,m]of skjult)TRAER[k].m.setMatrixAt(i,m);skjult=[];if(!fin){TRAER.forEach(t=>t.m.instanceMatrix.needsUpdate=true);return}if(!naer)lagNaer();
-  const V_=TRAER.flatMap((T,k)=>T.L.map((t,i)=>[tilLinje(t,P),k,i])).filter(q=>q[0]<(valg.mobil?80:115)).sort((a,b)=>a[0]-b[0]).slice(0,NMAKS),n=[0,0,0,0];
+  const V_=TRAER.flatMap((T,k)=>T.L.map((t,i)=>[t.borte?1e9:tilLinje(t,P),k,i])).filter(q=>q[0]<(valg.mobil?80:115)).sort((a,b)=>a[0]-b[0]).slice(0,NMAKS),n=[0,0,0,0];
   for(const[,k,i]of V_){const T=TRAER[k],m=new THREE.Matrix4(),j=n[k]++;T.m.getMatrixAt(i,m);T.m.getColorAt(i,FC);skjult.push([k,i,m]);T.m.setMatrixAt(i,NUL);naer[k].forEach(q=>{q.setMatrixAt(j,m);q.setColorAt(j,FC)})}
   naer.forEach((N,k)=>N.forEach(q=>{q.count=n[k];q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}));TRAER.forEach(t=>t.m.instanceMatrix.needsUpdate=true);
   lysPaa(P);speil(P)}
@@ -186,5 +192,7 @@ let sk=null;const logo=new Image();function skilt(h,nr,tee,mot,rek){if(!sk){cons
     g.fillStyle='#f7c600';g.fillRect(0,560,640,160);g.fillStyle='#12331f';const F_="'Familjen Grotesk',sans-serif";g.font='600 44px '+F_;g.fillText(rek?'Banerekord, '+rek.slag+' slag':'Banerekord',320,612);let px=80;const t=rek?rek.navn:'Ledig. Ta den!';do{g.font='700 '+px+'px '+F_;px-=3}while(g.measureText(t).width>600&&px>30);g.fillText(t,320,690);sk.t.needsUpdate=true};sk.tegn=tegn;tegn();if(!logo.src){logo.onload=()=>{sk.tegn();valg.tegn&&valg.tegn()};logo.src='ikoner/logo.png'}}
 // Rydder grafikkminnet når en annen bane skal vises
 function rydd(){const T=new Set(TEKST);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh&&o.dispose)o.dispose();for(const m of[].concat(o.material||[],o.customDepthMaterial||[])){if(m.map)T.add(m.map);m.dispose()}});T.forEach(t=>t&&t.dispose());if(kube)kube.renderTarget.dispose();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
-return{scene,V,hAt,hull,gress,skilt,rydd,lett:()=>{spar=.4;if(gr){gr.count=Math.min(gr.count,NG*spar|0);kl.count=0}},tid:(t,cam)=>{TID.value=t;himmel.position.copy(cam.position)}};
+/* Nabobanene er på plass: males på bakken der de går inn på denne banen, trærne som står i veien for dem tas bort, og det oppdiktede omlandet slås av */
+function nabo(mal,iVeien){OML.visible=false;mal(MAL.g);MAL.t.needsUpdate=true;for(const[k,i,m]of skjult)TRAER[k].m.setMatrixAt(i,m);skjult=[];for(const T of TRAER)T.L.forEach((t,i)=>{if(iVeien(t)){t.borte=true;T.m.setMatrixAt(i,NUL)}});TRAER.forEach(t=>t.m.instanceMatrix.needsUpdate=true)}
+return{scene,V,hAt,hull,gress,skilt,rydd,nabo,lett:()=>{spar=.4;if(gr){gr.count=Math.min(gr.count,NG*spar|0);kl.count=0}},tid:(t,cam)=>{TID.value=t;himmel.position.copy(cam.position)}};
 };
