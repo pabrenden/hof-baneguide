@@ -86,3 +86,13 @@ To baner med ni oppdiktede hull hver. The Scottish Dream ligger på jordene vest
 `naboer.js` legger de tre banene i samme landskap, med bygda rundt fra `omland.json` (Kartverket og OpenStreetMap). Banen som spilles, har full kvalitet, og de andre tegnes enklere. Spillerne på alle banene vises live. `film.js` lager flyover-videoen under Admin.
 
 `hullkart.js` tegner det lille kartet over hullet nede i hjørnet mens du spiller. Trykk på kartet for å gjøre det større. Nær greenen zoomer det inn.
+
+
+## Grafikk
+
+Spillet har tre valg i menyen under en runde: ny, vanlig og enkel.
+
+- `ny3d.js`, `ny3dtre.js` og `ny3dtekstur.js` er den nye grafikken fra versjon 39. Den bruker samme grensesnitt som `bane3d.js` (vanlig og enkel).
+- Fysikken ligger i `golfspill.js` og er lik i alle tre. Bunkerkanter, gress og trær i den nye er bare til å se på.
+- Den nye har fem trinn og velger selv etter farten på telefonen. Går det for tregt på laveste trinn, eller feiler noe, brukes vanlig grafikk neste gang.
+- Lite grafikkminne (`lav`) gir alltid den gamle grafikken.
