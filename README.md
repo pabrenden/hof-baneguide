@@ -84,3 +84,5 @@ Kartverket (høydedata og kart), OpenStreetMap-bidragsytere (ODbL), hofgolfklubb
 To baner med ni oppdiktede hull hver. The Scottish Dream ligger på jordene vest for Hofveien, og Engbanen øst for Kopstadlinna. Terreng, skog, veier og hus er ekte, fra Kartverkets laserdata og OpenStreetMap. Hullene ligger i `nye.js`, og landskapet i `bane2.json` og `bane3.json`. I spillet har de nummer 18–26 (D1–D9) og 27–35 (E1–E9). De kan spilles i vanlige runder, i runder med venner og i turneringer spillerne lager selv. Dagens slag, ukens turnering, klubbmesterskapet og Vintersesongen bruker bare hull 0–17.
 
 `naboer.js` legger de tre banene i samme landskap, med bygda rundt fra `omland.json` (Kartverket og OpenStreetMap). Banen som spilles, har full kvalitet, og de andre tegnes enklere. Spillerne på alle banene vises live. `film.js` lager flyover-videoen under Admin.
+
+`hullkart.js` tegner det lille kartet over hullet nede i hjørnet mens du spiller. Trykk på kartet for å gjøre det større. Nær greenen zoomer det inn.
