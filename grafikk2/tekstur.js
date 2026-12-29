@@ -1,11 +1,11 @@
 'use strict';
 /* Teksturer som lages i nettleseren, så ingenting må lastes ned. Alle kan gjentas i alle retninger.
    Pakket slik: R = lyshet, G og B = helling (normal), A = høyde. */
-window.HofTekstur=(ren,rnd)=>{
-const pot=(d,n,m,o={})=>{const t=new THREE.DataTexture(d,n,m,THREE.RGBAFormat);t.wrapS=t.wrapT=o.kant?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=o.an||Math.min(8,ren.capabilities.getMaxAnisotropy());if(o.srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t};
+window.HofTekstur=(ren,rnd,AN=8)=>{
+const pot=(d,n,m,o={})=>{const t=new THREE.DataTexture(d,n,m,THREE.RGBAFormat);t.wrapS=t.wrapT=o.kant?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=o.an||Math.min(AN,ren.capabilities.getMaxAnisotropy());if(o.srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t};
 // Myk støy med flere lag. Fire ulike i hver sin kanal
 function stoyF(n,lag){const v=new Float32Array(n*n);for(const[k,a]of lag){const q=Float32Array.from({length:k*k},rnd),f=t=>t*t*t*(t*(t*6-15)+10);for(let y=0;y<n;y++){const w=y*k/n,j=w|0,t=f(w-j),j0=(j%k)*k,j1=((j+1)%k)*k;for(let x=0;x<n;x++){const u=x*k/n,i=u|0,s=f(u-i),i0=i%k,i1=(i+1)%k;v[y*n+x]+=a*((q[j0+i0]*(1-s)+q[j0+i1]*s)*(1-t)+(q[j1+i0]*(1-s)+q[j1+i1]*s)*t)}}}let a=1e9,b=-1e9;for(const x of v){if(x<a)a=x;if(x>b)b=x}return v.map(x=>(x-a)/(b-a))}
-function stoy(){const n=256,L=[stoyF(n,[[4,.5],[8,.27],[16,.14],[32,.07],[64,.03]]),stoyF(n,[[8,.5],[16,.28],[32,.14],[64,.08]]),stoyF(n,[[32,.5],[64,.35],[128,.2]]),stoyF(n,[[6,.5],[12,.25],[24,.14],[48,.08],[96,.04]])],d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++)for(let k=0;k<4;k++)d[i*4+k]=L[k][i]*255;return pot(d,n,n)}
+function stoy(){const n=256,L=[stoyF(n,[[4,.5],[8,.27],[16,.14],[32,.07],[64,.03]]),stoyF(n,[[8,.5],[16,.28],[32,.14],[64,.08]]),stoyF(n,[[32,.5],[64,.35],[128,.2]]),stoyF(n,[[6,.5],[12,.25],[24,.14],[48,.08],[96,.04]])],d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++)for(let k=0;k<4;k++)d[i*4+k]=L[k][i]*255;return pot(d,n,n,{an:AN>2?AN:1})}
 // Høydebilde -> pakket tekstur
 function pakk(H,L,n,kraft){const d=new Uint8Array(n*n*4),h=(x,y)=>H[((y+n)%n)*n+(x+n)%n];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,gx=(h(x-1,y)-h(x+1,y))*kraft,gy=(h(x,y-1)-h(x,y+1))*kraft,l=Math.hypot(gx,gy,1);d[i]=L[y*n+x]*255;d[i+1]=(gx/l*.5+.5)*255;d[i+2]=(gy/l*.5+.5)*255;d[i+3]=h(x,y)*255}return pot(d,n,n)}
 // Gress sett ovenfra: tusenvis av strå, lagt oppå hverandre
