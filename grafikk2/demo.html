@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><title>Hull 5, ny grafikk</title><meta name="claude:search" content="Testside for ny 3D-grafikk på hull 5 på Hof golfbane. Bytt mellom ny og dagens grafikk, slå et slag med reprise, fly over hullet og mål farten på telefonen. Golfspill, grafikktest, sammenligning."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>/*FONT*/
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#174a2b;font-family:'Familjen Grotesk',system-ui,sans-serif;color:#12331f;-webkit-user-select:none;user-select:none}
+#v{position:fixed;inset:0}#v canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:600 16px 'Familjen Grotesk',system-ui,sans-serif;border:0;border-radius:8px;min-height:44px;padding:0 14px;background:#fff;color:#12331f;cursor:pointer}button:focus-visible{outline:3px solid #f7c600;outline-offset:2px}button:disabled{opacity:.5}
+#topp{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#topp>*{pointer-events:auto}
+#bryter{display:flex;background:#174a2b;border-radius:10px;padding:3px}#bryter button{background:none;color:#fff;border-radius:7px;min-height:40px}#bryter button.paa{background:#f7c600;color:#12331f}
+#fart{background:#0f1c14c4;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+#bund{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}#bund>*{pointer-events:auto}
+#info{background:#0f1c14c4;color:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:16px;line-height:1.3;max-width:560px;text-align:center}#info:empty{display:none}
+#knapper{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:520px}#slaa{grid-column:1/-1;background:#f7c600;min-height:56px;font-size:20px}
+body.film #knapper{display:none}
+#ark{position:fixed;inset:0;background:#0f1c1499;display:grid;place-items:end center}#ark[hidden]{display:none}#ark>div{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}#ark h1{font-size:22px;line-height:1.2;margin:0 0 8px}#ark p{margin:0 0 12px;line-height:1.45}#ark .rad{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#ark button{background:#e8eee9}#ark button.v,#ark button.paa{background:#174a2b;color:#fff}pre{font:500 14px/1.5 ui-monospace,Menlo,monospace;background:#eef2ee;border-radius:8px;padding:10px;white-space:pre-wrap;margin:0 0 12px;-webkit-user-select:text;user-select:text}
+#last{position:fixed;inset:0;display:grid;place-items:center;background:#174a2b;color:#fff;font-size:20px;font-weight:600;text-align:center;padding:24px}#last[hidden]{display:none}
+@media(max-height:520px){#knapper{grid-template-columns:repeat(4,1fr);max-width:640px}#slaa{grid-column:auto;min-height:44px;font-size:16px;order:-1}#bund{gap:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+</style></head><body>
+<div id="v"></div>
+<div id="topp"><div id="bryter" role="group" aria-label="Grafikk"><button id="bNy" class="paa">Ny</button><button id="bGml">Dagens</button></div><button id="fart" aria-label="Fart og valg">– bilder/s</button></div>
+<div id="bund"><div id="info" role="status"></div><div id="knapper"><button id="slaa">Slå</button><button id="kUt">Utslaget</button><button id="kFly">Fly over</button><button id="kGreen">Greenen</button></div></div>
+<div id="ark" hidden><div></div></div><div id="last">Bygger hull 5 …</div>
+<!--KODE--></body></html>
