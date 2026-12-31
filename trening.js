@@ -1,6 +1,6 @@
 'use strict';
 /* Treningsområdet i 3D: matter, avstandsskilt, flagg og ballene som blir liggende på rangen. Plasseringen står i bane.json (tr). */
-window.HofTrening=({scene,V,bakke,D})=>{const T=D.tr;if(!T)return null;
+window.GolfTrening=({scene,V,bakke,D})=>{const T=D.tr;if(!T)return null;
 const lin=c=>new THREE.Color(c).convertSRGBToLinear(),lam=c=>new THREE.MeshLambertMaterial({color:lin(c)}),boks=new THREE.BoxGeometry(1,1,1),dum=new THREE.Object3D(),A=T.ret,c=Math.cos(A),s=Math.sin(A);
 // flere like bokser i ett: [x,y,høyde over bakken,lengde,høyde,bredde]
 const mange=(L,farge)=>{const m=new THREE.InstancedMesh(boks,lam(farge),L.length);L.forEach(([p,h,l,t,b],i)=>{dum.position.copy(V(p[0],bakke(...p)+h,p[1]));dum.rotation.set(0,A,0);dum.scale.set(l,t,b);dum.updateMatrix();m.setMatrixAt(i,dum.matrix)});m.frustumCulled=false;scene.add(m);return m},pl=(p,f,b)=>[p[0]+c*f-s*b,p[1]+s*f+c*b];

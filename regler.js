@@ -10,12 +10,12 @@ const FORMER={
   uke:{n:'Ukens turnering',u:'9 hull med nye flagg hver uke',egen:true},
   dag:{n:'Dagens slag',u:'Ett forsøk. Nærmest flagget vinner',egen:true},
   tr:{n:'Trening',u:'Driving range, chipping og putting',egen:true},
-  km:{n:'Klubbmesterskap',u:'18 hull. Beste runde denne måneden teller på lista',egen:true}};
-// Course rating og slope fra klubben, par 66. Samme tall som i baneguiden.
-const CR={h:[[65.0,122],[64.3,120]],d:[[69.7,125],[68.5,122]]};
+  km:{n:'Klubbmesterskap',u:'Hele banen. Beste runde denne måneden teller på lista',egen:true}};
+// Course rating og slope står på hvert utslag i hull.json. Mangler de, brukes hcp som den er.
+const G_=rot.GT,CR=t=>G_&&G_.tee&&G_.tee[t]&&G_.tee[t].cr||null;
 const lesHcp=t=>{t=String(t??'').trim().replace(',','.');if(!t)return null;const v=/^\+\d/.test(t)?-parseFloat(t.slice(1)):/^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;return v>=-10&&v<=54?Math.round(v*10)/10:undefined};
 const visHcp=v=>v===null||v===undefined?'':(v<0?'+':'')+String(Math.abs(v)).replace('.',',');
-const spillehcp=(v,tee,kjonn)=>{if(v===null||v===undefined)return null;const[c,s]=CR[kjonn=='d'?'d':'h'][tee];return Math.round(v*s/113+c-66)};
+const spillehcp=(v,tee,kjonn)=>{if(v===null||v===undefined)return null;const c=CR(tee),k=c&&c[kjonn=='d'?'d':'h'];return Math.round(k?v*k[1]/113+k[0]-G_.par:v)};
 // Ekstra slag på ett hull ut fra spillehandicap (18 hull) og hullets index
 const tildelt=(p,ix)=>p===null||p===undefined?0:p<0?(ix>18+p?-1:0):Math.floor(p/18)+(ix<=p%18?1:0);
 const motTxt=d=>d?(d>0?'+':'−')+Math.abs(d):'par';
@@ -37,8 +37,8 @@ function regn(form,P,liste,H,hcp){
 const DF=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}),dato=(t=Date.now())=>DF.format(t),dagN=(t=Date.now())=>'d'+dato(t);
 const ukeN=(t=Date.now())=>{const d=new Date(dato(t)+'T12:00Z');d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const a=d.getUTCFullYear();return'u'+a+'-'+String(Math.ceil((d-Date.UTC(a,0,1))/864e5/7)).padStart(2,'0')};
 // Annenhver uke hull 1–9 og 10–18
-const ukeListe=k=>Array.from({length:9},(_,i)=>i+(+k.slice(6)%2?0:9)),ukedag=(t=Date.now())=>(new Date(dato(t)+'T12:00Z').getUTCDay()+6)%7;
+const ukeListe=k=>rot.GT&&GT.uke?GT.uke(+k.slice(6)):Array.from({length:9},(_,i)=>i+(+k.slice(6)%2?0:9)),ukedag=(t=Date.now())=>(new Date(dato(t)+'T12:00Z').getUTCDay()+6)%7;
 const kast=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;x=Math.imul(x,3266489917)>>>0;return(x^x>>>16)>>>0};
 const netto=(s,liste,H,hc)=>hc===null||hc===undefined?null:liste.reduce((a,h)=>a+s[h]-H[h].par-tildelt(hc,H[h].ix),0);
-rot.HofRegler={dagN,ukeN,ukeListe,ukedag,kast,netto,dato,FORMER,CR,lesHcp,visHcp,spillehcp,tildelt,regn,motTxt};
+rot.GolfRegler={dagN,ukeN,ukeListe,ukedag,kast,netto,dato,FORMER,CR,lesHcp,visHcp,spillehcp,tildelt,regn,motTxt};
 })(typeof window=='undefined'?globalThis:window);

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'">
+<title>{klubb} banekontroll</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="ikoner/192.png"><link rel="stylesheet" href="stil.css?v=41">
+<style>
+html,body{height:100%;margin:0;overflow:hidden}#bk{display:grid;grid-template-columns:1fr 380px;height:100%}#kart{position:relative;min-height:0;height:100%}#kart canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#side{overflow:auto;padding:14px 16px 90px;background:#fff}#side h1{font-size:1.35rem;margin:0 0 4px}#side h2{font-size:1.05rem;margin:18px 0 6px}.pt{border-left:5px solid #f7a600;padding:7px 10px;margin:6px 0;background:#fbf8ec}.pt.mangler{border-color:#c91d29}.pt.godkjent{border-color:#3f9a55;opacity:.65}.pt p{margin:0 0 5px}.pt small{color:#46554b;display:block;margin-bottom:5px}
+#side button,#side select,#side input{font:inherit;font-size:.92rem;padding:6px 10px;border-radius:6px;border:1px solid #b9c6bd;background:#eef4ef;margin:2px 4px 2px 0;min-height:36px}#side button.paa{background:#174a2b;color:#fff}#side button.ut{background:#f7c600;border-color:#f7c600;font-weight:700}
+#hint{position:absolute;left:10px;top:10px;background:#fff;padding:7px 11px;border-radius:6px;font-size:.92rem;max-width:70%}@media(max-width:760px){#bk{grid-template-columns:1fr;grid-template-rows:52% 48%}}
+</style></head><body>
+<div id="bk"><div id="kart"><canvas id="c"></canvas><div id="hint"></div></div><div id="side"></div></div>
+<script src="oppsett.js"></script><script src="gt.js?v=41"></script><script>GT.kjor(['kontroll.js'])</script>
+</body></html>

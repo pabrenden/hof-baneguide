@@ -1,0 +1,147 @@
+{
+ "format": "golftwin-klubb/1",
+ "baner": [
+  {
+   "id": "hof-18",
+   "navn": "Hof",
+   "mappe": "hof-18",
+   "om": "Den ekte banen",
+   "ekte": true,
+   "samme9": true,
+   "utsikt": [
+    [
+     -330,
+     210,
+     -330
+    ],
+    [
+     -150,
+     66,
+     40
+    ]
+   ],
+   "geo": {
+    "lat0": 59.5375,
+    "lon0": 10.088,
+    "kx": 56532.323,
+    "ky": 111412
+   }
+  },
+  {
+   "id": "scottish-dream",
+   "navn": "The Scottish Dream",
+   "mappe": "scottish-dream",
+   "b": "D",
+   "sted": [
+    -881.206,
+    -422.242,
+    0.8139022
+   ],
+   "hvor": "på jordene på andre siden av Hofveien, rett bak utslaget på hull 5",
+   "kart": [
+    -395,
+    375,
+    -430,
+    445
+   ],
+   "ekte": false,
+   "utsikt": [
+    [
+     -420,
+     235,
+     -430
+    ],
+    [
+     -40,
+     80,
+     40
+    ]
+   ],
+   "hoyder": null
+  },
+  {
+   "id": "engbanen",
+   "navn": "Engbanen",
+   "mappe": "engbanen",
+   "b": "E",
+   "sted": [
+    350,
+    180,
+    0
+   ],
+   "hvor": "på jordene øst for Kopstadlinna, rett over veien fra klubbhuset",
+   "kart": [
+    -385,
+    385,
+    -385,
+    375
+   ],
+   "ekte": false,
+   "utsikt": [
+    [
+     -400,
+     190,
+     -330
+    ],
+    [
+     0,
+     45,
+     60
+    ]
+   ],
+   "hoyder": null
+  }
+ ],
+ "id": "hof",
+ "navn": "Hof Golfklubb",
+ "kort": "Hof",
+ "nettsted": "https://hofgolfklubb.no",
+ "logo": "logo.png",
+ "innhold": "innhold.js",
+ "omland": true,
+ "film": true,
+ "sponsorer": {
+  "1": "wike.webp",
+  "2": "nordseth.webp",
+  "3": "dekkservice.webp",
+  "4": "alt.webp",
+  "5": "vestskogen.webp",
+  "7": "vestviken.webp",
+  "8": "sjekkpunkt.webp",
+  "10": "wike.webp",
+  "11": "nordseth.webp",
+  "12": "dekkservice.webp",
+  "13": "alt.webp",
+  "14": "vestskogen.webp",
+  "16": "vestviken.webp",
+  "17": "sjekkpunkt.webp"
+ },
+ "sesong": {
+  "prove": "2026-12-28",
+  "fra": "2027-01-04",
+  "til": "2027-04-18",
+  "teller": 10,
+  "aapen": {
+   "dag": 5,
+   "navn": "Hof Open"
+  }
+ },
+ "nokler": {
+  "b1": "ny",
+  "b1a": "9an",
+  "b1b": "9bn",
+  "b2": "ey",
+  "b2a": "9ae",
+  "b2b": "9be",
+  "c12": "de"
+ },
+ "admin": {
+  "x": "JpJ9eomfmkb6tiuC6ZFgH-SuaLPvwPcT8-aWxcCFSkA",
+  "y": "a9hXpObbvFVBon746GzOhYgGcqyvxC53kwYA-P6XTRs"
+ },
+ "greenkeeper": {
+  "x": "di1kCMv3p7sdzPZz8gzZefhDraVFzBMMTS20RZp13JE",
+  "y": "tHoaIQMjzpAmSOWwtYFXvJEeaF8WyPWE4d0mGVYQ6LY"
+ },
+ "greenkeepernavn": "Jens"
+}

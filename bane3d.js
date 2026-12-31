@@ -1,6 +1,6 @@
 // 3D-modellen av banen, brukt av golfspillet.
 // lagBane(D, hts, renderer) gir en ferdig scene med terreng, vann, hus, trær og kraftlinje.
-window.HofMal={bakke(D,S,rnd,fin){const H=D.holes,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
+window.GolfMal={bakke(D,S,rnd,fin){const H=D.holes,c=document.createElement('canvas'),W=D.X1-D.X0,L=D.Y1-D.Y0;c.width=W*S;c.height=L*S;
   const g=c.getContext('2d',{willReadFrequently:true});g.scale(S,S);g.translate(-D.X0,D.Y1);g.scale(1,-1);g.lineJoin=g.lineCap='round';
   const P=(f,k=0)=>{g.beginPath();for(let i=k;i<f.length;i+=2)g[i==k?'moveTo':'lineTo'](f[i],f[i+1]);};
   g.fillStyle='#6f9148';g.fillRect(D.X0,D.Y0,W,L);
@@ -34,7 +34,7 @@ const hAt=valg.hoyde;
 const pairs=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 const fin=!!valg.fin,TID={value:0},lin=c=>new THREE.Color(c).convertSRGBToLinear();
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-let MAL=null;function ground(){const S=Math.min(valg.S||4,ren.capabilities.maxTextureSize/(D.Y1-D.Y0));MAL=HofMal.bakke(D,S,rnd,fin);MAL.t=new THREE.CanvasTexture(MAL.c);MAL.t.encoding=THREE.sRGBEncoding;MAL.t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return MAL.t}
+let MAL=null;function ground(){const S=Math.min(valg.S||4,ren.capabilities.maxTextureSize/(D.Y1-D.Y0));MAL=GolfMal.bakke(D,S,rnd,fin);MAL.t=new THREE.CanvasTexture(MAL.c);MAL.t.encoding=THREE.sRGBEncoding;MAL.t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return MAL.t}
 
 // Gress med korn som bare vises tett på
 // Myk støy, brukt i skyer, vann og gress
@@ -75,7 +75,7 @@ function trees(){
     merge([...stamme('bjork'),...far(KRONE.bjork,['#77a448','#6c9a40','#82ae52'],1)])];
   const granF=merge([[new THREE.ConeGeometry(.2,.55,6,1,true).translate(0,.4,0),'#2f5a33'],[new THREE.ConeGeometry(.12,.55,6,1,true).translate(0,.74,0),'#3a6a3b']]);
   const lauvF=merge([[kule(.25,0,.55,0,0),'#5f8f3c'],[kule(.18,.08,.78,.03,0),'#6d9f49']]);
-  const A=[[],[],[],[],[],[]];for(let i=0;i<D.tree.length;i+=3){const x=D.tree[i],y=D.tree[i+1],h=D.tree[i+2];const cl=Math.sin(x*.03+1)+Math.sin(y*.041)+rnd()*1.6-.5;const v=Math.abs(Math.sin(x*12.9+y*78.2)*437.5)%1;A[h>13&&cl>0?(v<.24?2:0):(h>6&&v<.42?3:1)].push([x,y,h])}
+  const A=[[],[],[],[],[],[]];for(let i=0;i<D.tree.length;i+=3){const x=D.tree[i],y=D.tree[i+1],h=D.tree[i+2];const cl=Math.sin(x*.03+1)+Math.sin(y*.041)+rnd()*1.6-.5;const v=Math.abs(Math.sin(x*12.9+y*78.2)*437.5)%1;const sl=D.slag?+D.slag[i/3]:0;A[sl?(sl==1?(v<.78?0:v<.89?2:3):sl==2?(v<.78?2:v<.89?0:3):v<.12?0:v<.5?3:1):h>13&&cl>0?(v<.24?2:0):(h>6&&v<.42?3:1)].push([x,y,h])}
   // skog utenfor det målte området, bare som bakgrunn
   const cx=(D.X0+D.X1)/2,cy=(D.Y0+D.Y1)/2,hw=(D.X1-D.X0)/2,hl=(D.Y1-D.Y0)/2;
   for(let i=0;i<9000&&A[4].length+A[5].length<(valg.lav?900:2600);i++){const x=cx+(rnd()-.5)*1500,y=cy+(rnd()-.5)*2200,s=Math.max(Math.abs(x-cx)/hw,Math.abs(y-cy)/hl);if(s<1.03||s>2.6||Math.sin(x*.011+2)+Math.sin(y*.009+x*.004)+Math.sin(y*.021)*.6<.35)continue;
@@ -187,7 +187,7 @@ let spar=1;function gress(p,r,under){if(!fin)return;const ny=(g,N,vind)=>{const 
 /* ---------- skilt på utslaget ---------- */
 let sk=null;const logo=new Image();function skilt(h,nr,tee,mot,rek){if(!sk){const c=document.createElement('canvas');c.width=640;c.height=720;sk=new THREE.Group();sk.c=c;sk.t=new THREE.CanvasTexture(c);sk.t.encoding=THREE.sRGBEncoding;sk.t.anisotropy=8;const tre=lam('#6b4a2e');for(const x of[-.62,.62]){const m=new THREE.Mesh(new THREE.BoxGeometry(.09,2.2,.09),tre);m.position.set(x,1.1,-.06);sk.add(m)}const pl=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.68,.05),lam('#f7f7f2'));pl.position.set(0,1.42,0);const b=new THREE.Mesh(new THREE.PlaneGeometry(1.46,1.6425),new THREE.MeshLambertMaterial({map:sk.t}));b.position.set(0,1.42,.028);sk.add(pl,b);scene.add(sk)}
   const T=h.tee[tee],l=dist(T,mot),d=[(mot[0]-T[0])/l,(mot[1]-T[1])/l],x=T[0]+d[0]*8-d[1]*3.1,y=T[1]+d[1]*8+d[0]*3.1;sk.position.copy(V(x,hAt(x,y),y));sk.rotation.y=Math.atan2(-d[0],d[1])+.32;
-  const tegn=()=>{const g=sk.c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,640,720);if(h.ny){g.fillStyle='#174a2b';g.textAlign='center';g.font="700 88px 'Familjen Grotesk',sans-serif";g.fillText(HofNye.baner[h.ny-1].navn,320,150,600);g.font="600 64px 'Familjen Grotesk',sans-serif";g.fillText(h.navn,320,262,600)}else if(logo.complete&&logo.naturalWidth)g.drawImage(logo,75,18,490,490*logo.naturalHeight/logo.naturalWidth);g.fillStyle='#174a2b';g.fillRect(0,360,640,200);g.fillStyle='#fff';g.textAlign='center';g.font="700 104px 'Familjen Grotesk',sans-serif";g.fillText('Hull '+nr,320,462);g.font="600 52px 'Familjen Grotesk',sans-serif";g.fillText('Par '+h.par+'   '+h.len[tee]+' m',320,530);
+  const tegn=()=>{const g=sk.c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,640,720);if(h.ny){g.fillStyle='#174a2b';g.textAlign='center';g.font="700 88px 'Familjen Grotesk',sans-serif";g.fillText(GolfNye.baner[h.ny-1].navn,320,150,600);g.font="600 64px 'Familjen Grotesk',sans-serif";g.fillText(h.navn,320,262,600)}else if(logo.complete&&logo.naturalWidth)g.drawImage(logo,75,18,490,490*logo.naturalHeight/logo.naturalWidth);g.fillStyle='#174a2b';g.fillRect(0,360,640,200);g.fillStyle='#fff';g.textAlign='center';g.font="700 104px 'Familjen Grotesk',sans-serif";g.fillText('Hull '+nr,320,462);g.font="600 52px 'Familjen Grotesk',sans-serif";g.fillText('Par '+h.par+'   '+h.len[tee]+' m',320,530);
     // Banerekorden på gul plate nederst
     g.fillStyle='#f7c600';g.fillRect(0,560,640,160);g.fillStyle='#12331f';const F_="'Familjen Grotesk',sans-serif";g.font='600 44px '+F_;g.fillText(rek?'Banerekord, '+rek.slag+' slag':'Banerekord',320,612);let px=80;const t=rek?rek.navn:'Ledig. Ta den!';do{g.font='700 '+px+'px '+F_;px-=3}while(g.measureText(t).width>600&&px>30);g.fillText(t,320,690);sk.t.needsUpdate=true};sk.tegn=tegn;tegn();if(!logo.src){logo.onload=()=>{sk.tegn();valg.tegn&&valg.tegn()};logo.src='ikoner/logo.png'}}
 // Rydder grafikkminnet når en annen bane skal vises

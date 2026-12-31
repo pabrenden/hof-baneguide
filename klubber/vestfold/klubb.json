@@ -1,0 +1,42 @@
+{
+ "format": "golftwin-klubb/1",
+ "baner": [
+  {
+   "id": "vestfold-18",
+   "navn": "Vestfold",
+   "mappe": "vestfold-18",
+   "geo": {
+    "lat0": 59.241,
+    "lon0": 10.35325,
+    "kx": 57073.1556,
+    "ky": 111399.2922
+   },
+   "ekte": true
+  }
+ ],
+ "id": "vestfold",
+ "navn": "Vestfold Golfklubb",
+ "kort": "Vestfold",
+ "nettsted": "https://vgk.no",
+ "standardtee": "3",
+ "admin": {
+  "x": "LEIOxNhuGRICHi-zaC2jY39qqnCK3lSq6y9fPmMDSs4",
+  "y": "jZGFT9IgsUG8tobOhEdAL5tD8a6aoQke8ksUfL0BslU"
+ },
+ "greenkeeper": {
+  "x": "RbfTXDPLxcjoeWQv5l1MazLovEGJRgLJKemTUGGVfkM",
+  "y": "FEMNzYCu_2fCAI3DB4nenqUmWMDPRYGGP9CIN2Ux4to"
+ },
+ "sponsorer": {},
+ "omland": true,
+ "sesong": {
+  "prove": "2026-12-28",
+  "fra": "2027-01-04",
+  "til": "2027-04-18",
+  "teller": 10,
+  "aapen": {
+   "dag": 4,
+   "navn": "Vestfold Open"
+  }
+ }
+}

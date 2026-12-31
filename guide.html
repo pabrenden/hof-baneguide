@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8">
-<title>Hof baneguide</title>
-<meta name="description" content="Baneguide for Hof golfbane: GPS-avstander, køllevalg, score og 3D. Virker uten nett.">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://api.met.no https://golftwin.patborje.workers.dev wss://golftwin.patborje.workers.dev">
+<title>{klubb} baneguide</title>
+<meta name="description" content="Baneguide : GPS-avstander, køllevalg, score og 3D. Virker uten nett.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#174a2b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikoner/192.png"><link rel="apple-touch-icon" href="ikoner/180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hof golf">
-<link rel="stylesheet" href="stil.css?v=39"></head><body>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Golf">
+<link rel="stylesheet" href="stil.css?v=41"></head><body>
 <header id="topp"><button id="prev" aria-label="Forrige hull">‹</button><button id="velg" aria-label="Velg hull"><b id="hn">Hull 1</b><span id="hp"></span></button><button id="next" aria-label="Neste hull">›</button></header>
 <main>
 <section id="spill">
@@ -21,7 +22,8 @@
 <section id="score" hidden></section>
 <section id="mer" hidden></section>
 </main>
-<nav id="fane"><a href="index.html">Spill</a><button data-f="spill" aria-current="true">Runde</button><a id="tilplan" href="plan.html">Shot Lab</a><button data-f="score">Score</button><a id="til3d" href="3d.html">3D</a><button data-f="mer">Mer</button></nav>
+<nav id="fane"><a href="index.html">Spill</a><button data-f="spill" aria-current="true">Runde</button><a id="tilplan" href="plan.html">Shot Lab</a><button data-f="score">Score</button><button data-f="mer">Mer</button></nav>
 <dialog id="dlg"></dialog>
-<script src="nett.js?v=39"></script><script src="flaggnett.js?v=39"></script><script src="greenkart.js?v=39"></script><script src="innhold.js?v=39"></script><script src="app.js?v=39"></script>
+<script src="oppsett.js"></script><script src="gt.js?v=41"></script>
+<script>GT.kjor(['nett.js','flaggnett.js','greenkart.js','app.js'])</script>
 </body></html>

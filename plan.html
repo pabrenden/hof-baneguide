@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8">
-<title>Hof Shot Lab</title>
-<meta name="description" content="Planlegg golfrunden på Hof: se hvor slagene dine havner, og finn det beste stedet å sikte på hvert hull.">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://api.met.no https://golftwin.patborje.workers.dev wss://golftwin.patborje.workers.dev">
+<title>{klubb} Shot Lab</title>
+<meta name="description" content="Planlegg golfrunden: se hvor slagene dine havner, og finn det beste stedet å sikte på hvert hull.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#174a2b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikoner/192.png"><link rel="apple-touch-icon" href="ikoner/180.png">
-<link rel="stylesheet" href="stil.css?v=39"><link rel="stylesheet" href="plan.css?v=39"></head><body>
+<link rel="stylesheet" href="stil.css?v=41"><link rel="stylesheet" href="plan.css?v=41"></head><body>
 <header id="topp"><button id="prev" aria-label="Forrige hull">‹</button><button id="velg" aria-label="Velg hull"><b id="hn">Hull 1</b><span id="hp"></span></button><button id="next" aria-label="Neste hull">›</button></header>
 <main id="lab">
 <div id="kart"><canvas id="c" role="img" aria-label="Kart over hullet med 1000 simulerte slag. Dra for å flytte siktet."></canvas><div id="status"></div><div id="vindpil" hidden></div></div>
@@ -14,7 +15,8 @@
 <div id="svar"></div>
 <div id="mer2"></div>
 </main>
-<nav id="fane"><a href="index.html">Spill</a><a href="guide.html">Runde</a><a href="plan.html" aria-current="true">Shot Lab</a><a href="3d.html">3D</a></nav>
+<nav id="fane"><a href="index.html">Spill</a><a href="guide.html">Runde</a><a href="plan.html" aria-current="true">Shot Lab</a></nav>
 <dialog id="dlg"></dialog>
-<script src="hoyde.js?v=39"></script><script src="nett.js?v=39"></script><script src="flaggnett.js?v=39"></script><script src="greenkart.js?v=39"></script><script src="plansim.js?v=39"></script><script src="plan.js?v=39"></script>
+<script src="oppsett.js"></script><script src="gt.js?v=41"></script>
+<script>GT.kjor(['hoyde.js','nett.js','flaggnett.js','greenkart.js','plansim.js','plan.js'])</script>
 </body></html>

@@ -1,7 +1,7 @@
 'use strict';
 /* Flyover fra Hof og over de nye banene, med navn og et lite kart. Kan vises i spillet, og admin kan lagre den som video.
    Alt regnes ut fra tiden t i sekunder, så hvert bilde blir likt hver gang. Koordinatene er Hof sine (meter øst og nord for klubbhuset, omtrent). */
-window.HofFilm=({NA,V,cam,scene,ren,grunn,baner,logo})=>{
+window.GolfFilm=({NA,V,cam,scene,ren,grunn,baner,logo})=>{
 // [tid, kamera x, y, høyde over bakken, ser mot x, y]
 const R=[[0,-40,470,150,-130,170],[4,-95,250,100,-170,20],[7.5,-150,20,78,-235,-200],[10.5,-205,-190,66,-300,-395],[13,-262,-325,60,-450,-470],[15.5,-400,-430,70,-640,-520],[19,-650,-545,82,-880,-660],[22,-860,-650,88,-1010,-700],[25,-1010,-590,92,-1130,-430],[28,-1110,-390,95,-1130,-200],[31,-1010,-190,95,-820,-130],[34,-800,-70,98,-560,-230],[37.5,-520,-130,105,-230,30],[41,-260,95,82,-50,215],[43.5,-105,195,62,110,290],[46,45,285,66,230,410],[49,235,390,74,440,315],[52,465,335,80,625,205],[55,625,150,86,540,-50],[58,560,-60,110,350,90],[62,380,-420,420,-150,-60],[67,-140,-1120,860,-330,-190],[72,-330,-1330,1000,-380,-200]];
 const SLUTT=74,TEKST=[[0,5.5,'Hof','Banen vi kjenner, 18 hull'],[9.5,14.6,'Over Hofveien','Rett bak utslaget på hull 5'],[15.4,21.5,baner[0].navn,'Ni nye hull. Kupert, med 30 meter fall på hull 3'],[25,29.5,'Nede i dalen','Hull 5, 6 og 7'],[36,40.4,'Tilbake til Hof','Klubbhuset og utslaget på hull 1'],[41.4,45.6,'Over Kopstadlinna','Rett over veien fra klubbhuset'],[46.6,53,baner[1].navn,'Ni nye hull langs bekken'],[63.5,73.4,'Tre baner, 36 hull','Spill dem på mobilen, gratis']];

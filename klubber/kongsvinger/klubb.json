@@ -1,0 +1,42 @@
+{
+ "format": "golftwin-klubb/1",
+ "baner": [
+  {
+   "id": "kongsvinger-18",
+   "navn": "Kongsvinger",
+   "mappe": "kongsvinger-18",
+   "geo": {
+    "lat0": 60.13345,
+    "lon0": 12.0516,
+    "kx": 55575.1191,
+    "ky": 111414.5525
+   },
+   "ekte": true
+  }
+ ],
+ "id": "kongsvinger",
+ "navn": "Kongsvingers Golfklubb",
+ "kort": "Kongsvinger",
+ "nettsted": "https://www.kongsvinger-golfklubb.no",
+ "admin": {
+  "x": "u0HCvNUNkdM7R5igSll5LzDr14qBIr3rplFK0BWf04Y",
+  "y": "i2euiBPU6czR0NUd7XzObVn616FOPXsQwKBWP2y3XpI"
+ },
+ "greenkeeper": {
+  "x": "QJQiVXPmuZL2jaEnx1IOxBb_rMb4KQEyqYaA6wlQLtA",
+  "y": "-Ao5I6bdstmyOHYn6hEeNJVDIAS7jowC-zOuTomDw7o"
+ },
+ "sponsorer": {},
+ "standardtee": "yellow",
+ "omland": true,
+ "sesong": {
+  "prove": "2026-12-28",
+  "fra": "2027-01-04",
+  "til": "2027-04-18",
+  "teller": 10,
+  "aapen": {
+   "dag": 5,
+   "navn": "Kongsvinger Open"
+  }
+ }
+}

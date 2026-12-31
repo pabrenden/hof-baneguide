@@ -1,7 +1,7 @@
 'use strict';
 /* Trær bygd med stamme, greiner og kvister med løv. Høyden er 1 og skaleres per tre.
    Langt unna brukes bilder av de samme trærne, tatt fra åtte sider. */
-window.HofTre=(ren,T,rnd,fx,felles,mobil)=>{
+window.GolfTre=(ren,T,rnd,fx,felles,mobil)=>{
 const v=(x,y,z)=>new THREE.Vector3(x,y,z),opp=v(0,1,0),ny=()=>({p:[],n:[],u:[],a:[]});
 const geo=G=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));g.setAttribute('a',new THREE.Float32BufferAttribute(G.a,2));return g};
 // Rør langs punktene i P, fra tykkelse r0 til r1

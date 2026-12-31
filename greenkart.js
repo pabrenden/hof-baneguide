@@ -17,5 +17,5 @@ function kontur(k){const n=k.length/2,o=[],P=i=>{i=(i%n+n)%n;return[k[i*2]/10,k[
 function bruk(D,k){D.green0=D.green0||D.green.map(g=>g.slice());D.green=D.green0.map((g,i)=>k&&Array.isArray(k[i])&&k[i].length>=16?kontur(k[i]):g)}
 // Jevnt fordelte punkter langs en kant
 function punkter(F,n){const P=[];for(let i=0;i<F.length;i+=2)P.push([F[i],F[i+1]]);P.push(P[0]);const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const o=[];for(let k=0,i=1;k<n;k++){const s=L[L.length-1]*k/n;while(L[i]<s)i++;const t=(s-L[i-1])/(L[i]-L[i-1]||1);o.push(Math.round((P[i-1][0]+(P[i][0]-P[i-1][0])*t)*10),Math.round((P[i-1][1]+(P[i][1]-P[i-1][1])*t)*10))}return o}
-rot.HofGreen={fallFarge,tegn,flagg,inni,kant,grad,kontur,bruk,punkter};
+rot.GolfGreen={fallFarge,tegn,flagg,inni,kant,grad,kontur,bruk,punkter};
 })(typeof window=='undefined'?globalThis:window);

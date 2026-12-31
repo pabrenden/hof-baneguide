@@ -1,7 +1,7 @@
 'use strict';
 /* Lite kart over hullet nede i hjørnet. Utslaget er nederst og flagget øverst.
    Bunnen tegnes én gang per hull og utsnitt, og ball og sikte legges oppå når noe endrer seg. */
-window.HofHullkart=el=>{
+window.GolfHullkart=el=>{
 const c=el.querySelector('canvas'),g=c.getContext('2d'),bunn=document.createElement('canvas');let bn='',sist='';
 const omriss=(f,n)=>{const o=[];for(let i=n;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 // Utsnittet: alt i P skal være med, dreid slik at retningen fra a til b peker opp

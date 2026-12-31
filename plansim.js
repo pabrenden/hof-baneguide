@@ -10,7 +10,7 @@ function lagBane(D,hts,z){const W=D.X1-D.X0,L=D.Y1-D.Y0,G=new Uint8Array(W*L),se
   D.fair.forEach(f=>fyll(pairs(f,1),FAIRWAY));D.road.forEach(r=>{const p=pairs(r,2),w=r[0]/2;for(let i=0;i<p.length-1;i++){const l=dist(p[i],p[i+1]);for(let t=0;t<=l;t+=.7)for(let a=-w;a<=w;a+=.7){const c=(p[i+1][0]-p[i][0])/l,s=(p[i+1][1]-p[i][1])/l;sett(p[i][0]+c*t-s*a,p[i][1]+s*t+c*a,VEI)}}});
   D.build.forEach(b=>fyll(pairs(b,3),HUS));D.green.forEach(f=>fyll(pairs(f),GREEN));D.water.forEach(f=>fyll(pairs(f,1),VANN));D.bunker.forEach(f=>fyll(pairs(f),BUNKER));
   const lie=(x,y)=>{const i=Math.floor(x-D.X0),j=Math.floor(y-D.Y0);return i<0||j<0||i>=W||j>=L?ROUGH:G[j*W+i]};
-  const hoyde=z||rot.HofHoyde.lag(D,hts,null),FX=new Float32Array(D.nx*D.ny),FY=new Float32Array(D.nx*D.ny);for(let j=1;j<D.ny-1;j++)for(let i=1;i<D.nx-1;i++){const o=j*D.nx+i;FX[o]=(hts[o+1]-hts[o-1])/4;FY[o]=(hts[o-D.nx]-hts[o+D.nx])/4}
+  const hoyde=z||rot.GolfHoyde.lag(D,hts,null),FX=new Float32Array(D.nx*D.ny),FY=new Float32Array(D.nx*D.ny);for(let j=1;j<D.ny-1;j++)for(let i=1;i<D.nx-1;i++){const o=j*D.nx+i;FX[o]=(hts[o+1]-hts[o-1])/4;FY[o]=(hts[o-D.nx]-hts[o+D.nx])/4}
   // fall i terrenget, [mot x, mot y]
   const fall=(x,y)=>{const i=Math.max(0,Math.min(D.nx-1,Math.round((x-D.X0)/2))),j=Math.max(0,Math.min(D.ny-1,Math.round((D.Y1-y)/2))),o=j*D.nx+i;return[FX[o],FY[o]]};
   return{D,lie,hoyde,fall,G,W,L}}

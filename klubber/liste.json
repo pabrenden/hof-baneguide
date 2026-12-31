@@ -1,0 +1,42 @@
+[
+ {
+  "id": "borre",
+  "navn": "Borre Golfklubb",
+  "kort": "Borre",
+  "aapen": {
+   "dag": 6,
+   "navn": "Borre Open"
+  },
+  "om": "Borre: 18 hull"
+ },
+ {
+  "id": "hof",
+  "navn": "Hof Golfklubb",
+  "kort": "Hof",
+  "aapen": {
+   "dag": 5,
+   "navn": "Hof Open"
+  },
+  "om": "Hof: 18 hull, The Scottish Dream: 9 hull, Engbanen: 9 hull"
+ },
+ {
+  "id": "kongsvinger",
+  "navn": "Kongsvingers Golfklubb",
+  "kort": "Kongsvinger",
+  "aapen": {
+   "dag": 5,
+   "navn": "Kongsvinger Open"
+  },
+  "om": "Kongsvinger: 18 hull"
+ },
+ {
+  "id": "vestfold",
+  "navn": "Vestfold Golfklubb",
+  "kort": "Vestfold",
+  "aapen": {
+   "dag": 4,
+   "navn": "Vestfold Open"
+  },
+  "om": "Vestfold: 18 hull"
+ }
+]

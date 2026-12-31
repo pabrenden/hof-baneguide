@@ -1,6 +1,6 @@
 'use strict';
 /* De andre spillerne ute på banen: en figur med navn og score der ballen deres ligger, og ballen i lufta når de slår. Bare til å se på. */
-window.HofLive=({scene,V,bakke,farge,rolig})=>{
+window.GolfLive=({scene,V,bakke,farge,rolig})=>{
 const lin=c=>new THREE.Color(c).convertSRGBToLinear(),lam=c=>new THREE.MeshLambertMaterial({color:lin(c)}),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),F=new Map(),MAKS=16;let vidde=0;
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 function skilt(){const c=document.createElement('canvas');c.width=512;c.height=112;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,sizeAttenuation:false,depthTest:false,transparent:true}));s.renderOrder=8;s.c=c;s.t=t;return s}

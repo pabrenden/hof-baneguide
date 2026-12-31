@@ -1,0 +1,42 @@
+{
+ "format": "golftwin-klubb/1",
+ "baner": [
+  {
+   "id": "borre-18",
+   "navn": "Borre",
+   "mappe": "borre-18",
+   "geo": {
+    "lat0": 59.39975,
+    "lon0": 10.451,
+    "kx": 56807.6985,
+    "ky": 111402.0259
+   },
+   "ekte": true
+  }
+ ],
+ "id": "borre",
+ "navn": "Borre Golfklubb",
+ "kort": "Borre",
+ "nettsted": "https://borregb.no",
+ "standardtee": "yellow",
+ "admin": {
+  "x": "hs8Z2i9MwOLMMFY86EVvpcjP3Yw7xesAfr6vu5I8olE",
+  "y": "1LnpPRXp2IPheWoQ_zanggwjgit4oiknUcaNZ0QRHNE"
+ },
+ "greenkeeper": {
+  "x": "q1W0KGNClqQUlnzjUCSYQcLCnFR6sPIMbWf4Haij1xs",
+  "y": "yGwx9aogTcSOiwurOzPDBqoDk4FBSBE7-M6KsEsty3k"
+ },
+ "sponsorer": {},
+ "omland": true,
+ "sesong": {
+  "prove": "2026-12-28",
+  "fra": "2027-01-04",
+  "til": "2027-04-18",
+  "teller": 10,
+  "aapen": {
+   "dag": 6,
+   "navn": "Borre Open"
+  }
+ }
+}
